@@ -1,0 +1,21 @@
+<?php
+
+/**
+ * @file
+ * advancedqueue.module
+ */
+
+/**
+ * Implements hook_menu().
+ */
+function advancedqueue_menu() {
+  $items = [];
+  return $items;
+}
+
+/**
+ * Implements hook_form_alter().
+ */
+function advancedqueue_form_alter() {
+
+}

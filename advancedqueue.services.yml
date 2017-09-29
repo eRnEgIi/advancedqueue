@@ -1,0 +1,4 @@
+services:
+  advancedqueue.database:
+    class: Drupal\advancedqueue\Queue\AdvancedQueueDatabaseFactory
+    arguments: ['@database']

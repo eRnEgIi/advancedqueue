@@ -1,0 +1,6 @@
+name: AdvancedQueue
+dependencies: {  }
+description: 'Improved queueing mechanisms for Drpual'
+core: 8.x
+package: Custom
+type: module
