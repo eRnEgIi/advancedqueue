@@ -7,6 +7,8 @@ use Drupal\Core\Queue\QueueFactory;
 /**
  * Defines a queue factory with AQ as the default, because this seems easier
  * than trying to modify site settings.
+ *
+ * @TODO: Is it really? :P
  */
 class AdvancedQueueFactory extends QueueFactory {
 
