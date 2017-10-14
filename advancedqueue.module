@@ -2,20 +2,20 @@
 
 /**
  * @file
- * advancedqueue.module
+ * Provides a better queue API.
  */
+
+use Drupal\advancedqueue\Entity\QueueInterface;
 
 /**
- * Implements hook_menu().
+ * Implements hook_cron().
  */
-function advancedqueue_menu() {
-  $items = [];
-  return $items;
-}
-
-/**
- * Implements hook_form_alter().
- */
-function advancedqueue_form_alter() {
-
+function advancedqueue_cron() {
+  $queue_processor = \Drupal::service('advancedqueue.processor');
+  $queue_storage = \Drupal::entityTypeManager()->getStorage('queue');
+  /** @var \Drupal\advancedqueue\Entity\QueueInterface[] $queues */
+  $queues = $queue_storage->loadByProperties(['processor' => QueueInterface::PROCESSOR_CRON]);
+  foreach ($queues as $queue) {
+    $queue_processor->processQueue($queue);
+  }
 }

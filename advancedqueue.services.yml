@@ -1,4 +1,12 @@
 services:
-  advancedqueue.database:
-    class: Drupal\advancedqueue\Queue\AdvancedQueueDatabaseFactory
-    arguments: ['@database']
+  plugin.manager.advancedqueue_backend:
+    class: Drupal\advancedqueue\BackendManager
+    parent: default_plugin_manager
+
+  plugin.manager.advancedqueue_job_type:
+    class: Drupal\advancedqueue\JobTypeManager
+    parent: default_plugin_manager
+
+  advancedqueue.processor:
+    class: \Drupal\advancedqueue\Processor
+    arguments: ['@datetime.time', '@plugin.manager.advancedqueue_job_type']

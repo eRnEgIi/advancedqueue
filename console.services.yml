@@ -1,0 +1,7 @@
+services:
+  advancedqueue.process_queue:
+    class: Drupal\advancedqueue\Command\ProcessQueueCommand
+    arguments: ['@entity_type.manager']
+    tags:
+      - { name: drupal.command }
+
