@@ -79,7 +79,7 @@ class Processor implements ProcessorInterface {
     }
     catch (\Exception $e) {
       $job_type = NULL;
-      $result = JobResult::failed($e->getMessage());
+      $result = JobResult::failure($e->getMessage());
       $this->onException($e, $job);
     }
 
@@ -92,7 +92,7 @@ class Processor implements ProcessorInterface {
     if ($job->getState() == Job::STATE_SUCCESS) {
       $queue_backend->onSuccess($job);
     }
-    elseif ($result->getState() == Job::STATE_FAILURE) {
+    elseif ($job->getState() == Job::STATE_FAILURE) {
       // The job will be retried if the job type allows it, as long as
       // the reason for the failure is not an exception.
       if ($job_type && $job_type->getMaxRetries() && FALSE) {

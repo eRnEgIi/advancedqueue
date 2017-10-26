@@ -56,7 +56,7 @@ class JobResult {
    *
    * @return static
    */
-  public static function failed($message = '') {
+  public static function failure($message = '') {
     return new static(Job::STATE_FAILURE, $message);
   }
 

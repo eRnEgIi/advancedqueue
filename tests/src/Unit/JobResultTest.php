@@ -24,12 +24,12 @@ class JobResultTest extends UnitTestCase {
   }
 
   /**
-   * @covers ::failed
+   * @covers ::failure
    * @covers ::getState
    * @covers ::getMessage
    */
   public function testFailure() {
-    $result = JobResult::failed('DB down');
+    $result = JobResult::failure('DB down');
     $this->assertEquals(Job::STATE_FAILURE, $result->getState());
     $this->assertEquals('DB down', $result->getMessage());
   }
