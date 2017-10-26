@@ -102,4 +102,26 @@ class ProcessorTest extends KernelTestBase {
     ], $raw_jobs[4]);
   }
 
+  /**
+   * @covers ::processQueue
+   */
+  public function testTimeLimit() {
+    $this->queue->setProcessingTime(2);
+    $this->queue->save();
+
+    $first_job = Job::create('sleepy', ['test' => '1']);
+    $second_job = Job::create('sleepy', ['test' => '1']);
+    $third_job = Job::create('sleepy', ['test' => '1']);
+
+    $this->queue->getBackend()->enqueueJob($first_job);
+    $this->queue->getBackend()->enqueueJob($second_job);
+    $this->queue->getBackend()->enqueueJob($third_job);
+
+    $this->processor->processQueue($this->queue);
+    $this->assertEquals([Job::STATE_QUEUED => 1, Job::STATE_SUCCESS => 2], $this->queue->getBackend()->countJobs());
+
+    $this->processor->processQueue($this->queue);
+    $this->assertEquals([Job::STATE_SUCCESS => 3], $this->queue->getBackend()->countJobs());
+  }
+
 }
