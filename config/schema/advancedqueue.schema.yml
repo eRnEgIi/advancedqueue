@@ -17,7 +17,7 @@ advancedqueue.advancedqueue_queue.*:
       type: string
       label: 'Processor'
     processing_time:
-      type: string
+      type: integer
       label: 'Processing time'
     locked:
       type: boolean
