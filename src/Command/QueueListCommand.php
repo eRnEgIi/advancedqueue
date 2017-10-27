@@ -46,7 +46,6 @@ class QueueListCommand extends Command {
     $this->entityTypeManager = $entity_type_manager;
   }
 
-
   /**
    * {@inheritdoc}
    */
