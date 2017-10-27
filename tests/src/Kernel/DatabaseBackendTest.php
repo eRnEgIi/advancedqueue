@@ -93,7 +93,7 @@ class DatabaseBackendTest extends KernelTestBase {
 
     // Confirm that the queue now contains two jobs.
     $counts = $this->firstQueue->getBackend()->countJobs();
-    $this->assertEquals([Job::STATE_QUEUED => 2], $counts);
+    $this->assertEquals([Job::STATE_QUEUED => 2], array_filter($counts));
 
     // Update the jobs to match how they'll look when claimed.
     $first_job->setState(Job::STATE_PROCESSING);
@@ -155,7 +155,12 @@ class DatabaseBackendTest extends KernelTestBase {
     $this->secondQueue->getBackend()->enqueueJob($first_job);
     $this->secondQueue->getBackend()->enqueueJob($second_job);
     $counts = $this->secondQueue->getBackend()->countJobs();
-    $this->assertEquals([Job::STATE_QUEUED => 2, Job::STATE_SUCCESS => 1], $counts);
+    $this->assertEquals([
+      Job::STATE_QUEUED => 2,
+      Job::STATE_PROCESSING => 0,
+      Job::STATE_SUCCESS => 1,
+      Job::STATE_FAILURE => 0,
+    ], $counts);
 
     // Confirm that deleting the queue removes the jobs.
     $this->firstQueue->getBackend()->deleteQueue();

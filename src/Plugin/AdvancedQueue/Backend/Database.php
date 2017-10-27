@@ -93,11 +93,20 @@ class Database extends BackendBase implements SupportsDeletingJobsInterface, Sup
    * {@inheritdoc}
    */
   public function countJobs() {
-    $count = $this->connection->query('SELECT state, COUNT(job_id) FROM {advancedqueue} WHERE queue_id = :queue_id GROUP BY state', [
-      ':queue_id' => $this->queueId,
-    ])->fetchAllKeyed();
+    // Ensure each state gets a count, even if it's 0.
+    $jobs = [
+      Job::STATE_QUEUED => 0,
+      Job::STATE_PROCESSING => 0,
+      Job::STATE_SUCCESS => 0,
+      Job::STATE_FAILURE => 0,
+    ];
+    $query = 'SELECT state, COUNT(job_id) FROM {advancedqueue} WHERE queue_id = :queue_id GROUP BY state';
+    $counts = $this->connection->query($query, [':queue_id' => $this->queueId])->fetchAllKeyed();
+    foreach ($counts as $state => $count) {
+      $jobs[$state] = $count;
+    }
 
-    return $count;
+    return $jobs;
   }
 
   /**

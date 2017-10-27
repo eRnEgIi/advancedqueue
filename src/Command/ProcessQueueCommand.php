@@ -39,8 +39,9 @@ class ProcessQueueCommand extends Command {
    *   The entity type manager.
    */
   public function __construct(EntityTypeManagerInterface $entity_type_manager) {
-    $this->entityTypeManager = $entity_type_manager;
     parent::__construct();
+
+    $this->entityTypeManager = $entity_type_manager;
   }
 
   /**

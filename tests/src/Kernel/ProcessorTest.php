@@ -118,10 +118,12 @@ class ProcessorTest extends KernelTestBase {
     $this->queue->getBackend()->enqueueJob($third_job);
 
     $this->processor->processQueue($this->queue);
-    $this->assertEquals([Job::STATE_QUEUED => 1, Job::STATE_SUCCESS => 2], $this->queue->getBackend()->countJobs());
+    $counts = $this->queue->getBackend()->countJobs();
+    $this->assertEquals([Job::STATE_QUEUED => 1, Job::STATE_SUCCESS => 2], array_filter($counts));
 
     $this->processor->processQueue($this->queue);
-    $this->assertEquals([Job::STATE_SUCCESS => 3], $this->queue->getBackend()->countJobs());
+    $counts = $this->queue->getBackend()->countJobs();
+    $this->assertEquals([Job::STATE_SUCCESS => 3], array_filter($counts));
   }
 
 }
