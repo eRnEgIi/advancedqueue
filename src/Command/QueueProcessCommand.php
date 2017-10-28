@@ -3,6 +3,7 @@
 namespace Drupal\advancedqueue\Command;
 
 // @codingStandardsIgnoreStart
+use Drupal\advancedqueue\ProcessorInterface;
 use Drupal\Console\Core\Command\Command;
 use Drupal\Console\Core\Command\Shared\CommandTrait;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
@@ -21,7 +22,7 @@ use Drupal\Console\Core\Style\DrupalStyle;
  *   extensionType="module"
  * )
  */
-class ProcessQueueCommand extends Command {
+class QueueProcessCommand extends Command {
 
   use CommandTrait;
 
@@ -33,15 +34,25 @@ class ProcessQueueCommand extends Command {
   protected $entityTypeManager;
 
   /**
-   * Constructs a new ProcessQueueCommand object.
+   * The queue processor.
+   *
+   * @var \Drupal\advancedqueue\ProcessorInterface
+   */
+  protected $processor;
+
+  /**
+   * Constructs a new QueueProcessCommand object.
    *
    * @param \Drupal\Core\Entity\EntityTypeManagerInterface $entity_type_manager
    *   The entity type manager.
+   * @param \Drupal\advancedqueue\ProcessorInterface $processor
+   *   The queue processor.
    */
-  public function __construct(EntityTypeManagerInterface $entity_type_manager) {
+  public function __construct(EntityTypeManagerInterface $entity_type_manager, ProcessorInterface $processor) {
     parent::__construct();
 
     $this->entityTypeManager = $entity_type_manager;
+    $this->processor = $processor;
   }
 
   /**
@@ -49,9 +60,9 @@ class ProcessQueueCommand extends Command {
    */
   protected function configure() {
     $this
-      ->setName('advancedqueue:process:queue')
+      ->setName('advancedqueue:queue:process')
       ->addArgument('queue_id', InputArgument::REQUIRED, 'The queue ID')
-      ->setDescription($this->trans('commands.advancedqueue.process.queue.description'));
+      ->setDescription($this->trans('commands.advancedqueue.queue.process.description'));
   }
 
   /**
@@ -63,15 +74,21 @@ class ProcessQueueCommand extends Command {
     /** @var \Drupal\advancedqueue\Entity\QueueInterface $queue */
     $queue = $queue_storage->load($queue_id);
     if (!$queue) {
-      throw new \RuntimeException(sprintf('Could not find queue "%s".', $queue_id));
+      $message = $this->trans('commands.advancedqueue.queue.process.messages.not-found');
+      throw new \RuntimeException(sprintf($message, $queue_id));
     }
 
-    /** @var \Drupal\advancedqueue\ProcessorInterface $processor */
-    $processor = \Drupal::service('advancedqueue.processor');
-    //$io = new DrupalStyle($input, $output);
-    //$processor->setIo($io);
-    //$processor->setTranslator($this->translator);
-    $processor->processQueue($queue);
+    $io = new DrupalStyle($input, $output);
+    $start = microtime(true);
+    $num_processed = $this->processor->processQueue($queue);
+    $elapsed = microtime(true) - $start;
+
+    $io->success(sprintf(
+      $this->trans('commands.advancedqueue.queue.process.messages.finished'),
+      $num_processed,
+      $queue->label(),
+      round($elapsed, 2)
+    ));
   }
 
 }

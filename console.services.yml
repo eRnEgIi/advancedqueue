@@ -5,8 +5,8 @@ services:
     tags:
       - { name: drupal.command }
 
-  advancedqueue.process_queue:
-    class: Drupal\advancedqueue\Command\ProcessQueueCommand
-    arguments: ['@entity_type.manager']
+  advancedqueue.queue_process:
+    class: Drupal\advancedqueue\Command\QueueProcessCommand
+    arguments: ['@entity_type.manager', '@advancedqueue.processor']
     tags:
       - { name: drupal.command }

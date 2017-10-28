@@ -17,7 +17,7 @@ $queue = Queue::load('default');
 $queue->getBackend()->enqueueJob($job);
 ```
 
-Features not found in Drupal core:
+Features:
 - Job states (queued/processing/success/failure)
 - Job results (state, message, processing time stored on the job).
 - Retries (configurable per job type or per job).

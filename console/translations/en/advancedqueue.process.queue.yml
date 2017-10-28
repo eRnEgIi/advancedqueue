@@ -1,6 +1,0 @@
-description: 'Process a queue.'
-options: {}
-arguments: {}
-messages:
-  processsing_start: 'Processing job #@id.'
-  exception: 'Error while processing job #@id: @message'
