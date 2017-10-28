@@ -51,6 +51,7 @@ class Processor implements ProcessorInterface {
       $processing_time = 90;
     }
     $expected_end = $this->time->getCurrentTime() + $processing_time;
+    $num_processed = 0;
 
     while (TRUE) {
       $job = $queue->getBackend()->claimJob();
@@ -59,12 +60,15 @@ class Processor implements ProcessorInterface {
         break;
       }
       $this->processJob($job, $queue);
+      $num_processed++;
 
       if ($processing_time && $this->time->getCurrentTime() >= $expected_end) {
         // Time limit reached. Stop here.
         break;
       }
     }
+
+    return $num_processed;
   }
 
   /**
@@ -102,6 +106,8 @@ class Processor implements ProcessorInterface {
         $queue_backend->onFailure($job);
       }
     }
+
+    return $result;
   }
 
   /**

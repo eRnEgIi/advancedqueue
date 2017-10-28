@@ -17,6 +17,9 @@ interface ProcessorInterface {
    *
    * @param \Drupal\advancedqueue\Entity\QueueInterface $queue
    *   The queue.
+   *
+   * @return int
+   *   The number of processed jobs.
    */
   public function processQueue(QueueInterface $queue);
 
@@ -27,6 +30,9 @@ interface ProcessorInterface {
    *   The job.
    * @param \Drupal\advancedqueue\Entity\QueueInterface $queue
    *   The parent queue.
+   *
+   * @return \Drupal\advancedqueue\JobResult
+   *   The job result.
    */
   public function processJob(Job $job, QueueInterface $queue);
 

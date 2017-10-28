@@ -72,7 +72,8 @@ class ProcessorTest extends KernelTestBase {
     $this->queue->getBackend()->enqueueJob($third_job);
     $this->queue->getBackend()->enqueueJob($fourth_job);
 
-    $this->processor->processQueue($this->queue);
+    $num_processed = $this->processor->processQueue($this->queue);
+    $this->assertEquals(4, $num_processed);
 
     // Confirm that there are no jobs left to process.
     $this->assertNull($this->queue->getBackend()->claimJob());
@@ -117,11 +118,13 @@ class ProcessorTest extends KernelTestBase {
     $this->queue->getBackend()->enqueueJob($second_job);
     $this->queue->getBackend()->enqueueJob($third_job);
 
-    $this->processor->processQueue($this->queue);
+    $num_processed = $this->processor->processQueue($this->queue);
+    $this->assertEquals(2, $num_processed);
     $counts = $this->queue->getBackend()->countJobs();
     $this->assertEquals([Job::STATE_QUEUED => 1, Job::STATE_SUCCESS => 2], array_filter($counts));
 
-    $this->processor->processQueue($this->queue);
+    $num_processed = $this->processor->processQueue($this->queue);
+    $this->assertEquals(1, $num_processed);
     $counts = $this->queue->getBackend()->countJobs();
     $this->assertEquals([Job::STATE_SUCCESS => 3], array_filter($counts));
   }
