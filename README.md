@@ -14,7 +14,7 @@ $job = Job::create('commerce_recurring_renew_order', ['order_id' => '10']);
 // High vs low priority. Processed by cron or Drush/Console.
 // One in SQL, one in Redis. Etc.
 $queue = Queue::load('default');
-$queue->getBackend()->enqueueJob($job);
+$queue->enqueueJob($job);
 ```
 
 Features:

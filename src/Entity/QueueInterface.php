@@ -2,11 +2,16 @@
 
 namespace Drupal\advancedqueue\Entity;
 
+use Drupal\advancedqueue\Job;
 use Drupal\Core\Config\Entity\ConfigEntityInterface;
 use Drupal\Core\Entity\EntityWithPluginCollectionInterface;
 
 /**
  * Defines the interface for queues.
+ *
+ * The enqueueJob() and enqueueJobs() methods are copied from BackendInterface
+ * for DX reasons. Most modules will only interact with those methods, so
+ * this saves them a getBackend() call.
  */
 interface QueueInterface extends ConfigEntityInterface, EntityWithPluginCollectionInterface {
 
@@ -15,6 +20,34 @@ interface QueueInterface extends ConfigEntityInterface, EntityWithPluginCollecti
    */
   const PROCESSOR_CRON = 'cron';
   const PROCESSOR_DAEMON = 'daemon';
+
+  /**
+   * Enqueues the given job.
+   *
+   * The job will be modified with the assigned queue ID, job ID, and
+   * relevant timestamps.
+   *
+   * @param \Drupal\advancedqueue\Job $job
+   *   The job.
+   * @param int $delay
+   *   The time, in seconds, after which the job will become available to
+   *   consumers. Defaults to 0, indicating no delay.
+   */
+  public function enqueueJob(Job $job, $delay = 0);
+
+  /**
+   * Enqueues the given jobs.
+   *
+   * Each job will be modified with the assigned queue ID, job ID, and
+   * relevant timestamps.
+   *
+   * @param \Drupal\advancedqueue\Job[] $jobs
+   *   The jobs.
+   * @param int $delay
+   *   The time, in seconds, after which the jobs will become available to
+   *   consumers. Defaults to 0, indicating no delay.
+   */
+  public function enqueueJobs(array $jobs, $delay = 0);
 
   /**
    * Gets the backend plugin.

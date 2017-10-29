@@ -3,6 +3,7 @@
 namespace Drupal\advancedqueue\Entity;
 
 use Drupal\advancedqueue\BackendPluginCollection;
+use Drupal\advancedqueue\Job;
 use Drupal\Core\Config\Entity\ConfigEntityBase;
 use Drupal\Core\Entity\EntityStorageInterface;
 
@@ -114,6 +115,20 @@ class Queue extends ConfigEntityBase implements QueueInterface {
    * @var \Drupal\commerce\CommerceSinglePluginCollection
    */
   protected $pluginCollection;
+
+  /**
+   * {@inheritdoc}
+   */
+  public function enqueueJob(Job $job, $delay = 0) {
+    return $this->getBackend()->enqueueJob($job, $delay);
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function enqueueJobs(array $jobs, $delay = 0) {
+    return $this->getBackend()->enqueueJobs($jobs, $delay);
+  }
 
   /**
    * {@inheritdoc}
