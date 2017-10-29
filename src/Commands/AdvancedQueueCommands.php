@@ -46,10 +46,12 @@ class AdvancedQueueCommands extends DrushCommands {
   /**
    * Process a queue.
    *
-   * @command advancedqueue:queue:process
-   * @param string $queue_id The queue ID.
+   * @param string $queue_id
+   *   The queue ID.
    *
    * @throws \Exception
+   *
+   * @command advancedqueue:queue:process
    */
   public function process($queue_id) {
     $queue_storage = $this->entityTypeManager->getStorage('advancedqueue_queue');
@@ -59,9 +61,9 @@ class AdvancedQueueCommands extends DrushCommands {
       throw new \Exception(dt('Could not find queue "@queue_id".', ['@queue_id' => $queue_id]));
     }
 
-    $start = microtime(true);
+    $start = microtime(TRUE);
     $num_processed = $this->processor->processQueue($queue);
-    $elapsed = microtime(true) - $start;
+    $elapsed = microtime(TRUE) - $start;
 
     $this->io()->success(dt('Processed @count jobs from the @queue queue in @elapsed seconds.', [
       '@count' => $num_processed,
@@ -73,13 +75,15 @@ class AdvancedQueueCommands extends DrushCommands {
   /**
    * List queues.
    *
-   * @command advancedqueue:queue:list
    * @field-labels
    *   id: ID
    *   label: Label
    *   jobs: Jobs
    *
    * @return \Consolidation\OutputFormatters\StructuredData\RowsOfFields
+   *   The output.
+   *
+   * @command advancedqueue:queue:list
    */
   public function listQueues() {
     $count_labels = [

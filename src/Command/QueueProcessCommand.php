@@ -79,9 +79,9 @@ class QueueProcessCommand extends Command {
     }
 
     $io = new DrupalStyle($input, $output);
-    $start = microtime(true);
+    $start = microtime(TRUE);
     $num_processed = $this->processor->processQueue($queue);
-    $elapsed = microtime(true) - $start;
+    $elapsed = microtime(TRUE) - $start;
 
     $io->success(sprintf(
       $this->trans('commands.advancedqueue.queue.process.messages.finished'),
