@@ -151,6 +151,7 @@ class Database extends BackendBase implements SupportsDeletingJobsInterface, Sup
       throw new \InvalidArgumentException('Only failed jobs can be retried.');
     }
 
+    $job->setNumRetries($job->getNumRetries() + 1);
     $job->setAvailableTime($this->time->getCurrentTime() + $delay);
     $job->setState(Job::STATE_QUEUED);
     $this->updateJob($job);
@@ -256,6 +257,7 @@ class Database extends BackendBase implements SupportsDeletingJobsInterface, Sup
         'payload' => json_encode($job->getPayload()),
         'state' => $job->getState(),
         'message' => $job->getMessage(),
+        'num_retries' => $job->getNumRetries(),
         'available' => $job->getAvailableTime(),
         'processed' => $job->getProcessedTime(),
         'expires' => $job->getExpiresTime(),

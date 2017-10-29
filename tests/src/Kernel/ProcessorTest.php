@@ -67,16 +67,13 @@ class ProcessorTest extends KernelTestBase {
     $third_job = Job::create('flexible', ['expected_exception' => 'DB down!']);
     $fourth_job = Job::create('flexible', ['expected_state' => Job::STATE_FAILURE, 'expected_message' => 'Failed!']);
 
-    $this->queue->getBackend()->enqueueJob($first_job);
-    $this->queue->getBackend()->enqueueJob($second_job);
-    $this->queue->getBackend()->enqueueJob($third_job);
-    $this->queue->getBackend()->enqueueJob($fourth_job);
+    $this->queue->enqueueJob($first_job);
+    $this->queue->enqueueJob($second_job);
+    $this->queue->enqueueJob($third_job);
+    $this->queue->enqueueJob($fourth_job);
 
     $num_processed = $this->processor->processQueue($this->queue);
     $this->assertEquals(4, $num_processed);
-
-    // Confirm that there are no jobs left to process.
-    $this->assertNull($this->queue->getBackend()->claimJob());
 
     /** @var \Drupal\Core\Database\Connection $connection */
     $connection = $this->container->get('database');
@@ -105,6 +102,61 @@ class ProcessorTest extends KernelTestBase {
 
   /**
    * @covers ::processQueue
+   *
+   * @dataProvider retryJobProvider
+   */
+  public function testRetry(Job $job) {
+    $this->queue->enqueueJob($job);
+
+    // Confirm that the job has been requeued.
+    $num_processed = $this->processor->processQueue($this->queue);
+    $this->assertEquals(1, $num_processed);
+    $counts = $this->queue->getBackend()->countJobs();
+    $this->assertEquals([Job::STATE_QUEUED => 1], array_filter($counts));
+
+    // Confirm that the job is skipped due to $retry_delay.
+    $num_processed = $this->processor->processQueue($this->queue);
+    $this->assertEquals(0, $num_processed);
+
+    // Confirm that the job was re-processed, and left after the $retry_limit.
+    sleep(1);
+    $num_processed = $this->processor->processQueue($this->queue);
+    $this->assertEquals(1, $num_processed);
+    $counts = $this->queue->getBackend()->countJobs();
+    $this->assertEquals([Job::STATE_FAILURE => 1], array_filter($counts));
+
+    /** @var \Drupal\Core\Database\Connection $connection */
+    $connection = $this->container->get('database');
+    $raw_jobs = $connection->query('SELECT job_id, state, num_retries FROM {advancedqueue}')->fetchAllAssoc('job_id', \PDO::FETCH_ASSOC);
+    $this->assertEquals([
+      'job_id' => '1',
+      'state' => Job::STATE_FAILURE,
+      'num_retries' => 1,
+    ], $raw_jobs[1]);
+  }
+
+  /**
+   * Data provider for ::testRetry.
+   *
+   * @return array
+   *   A list of testRetry function arguments.
+   */
+  public function retryJobProvider() {
+    // The first job has job-type-level retry parameters.
+    // The second job has result-level retry parameters.
+    $first_job = Job::create('retry', ['test' => '1']);
+    $second_job = Job::create('flexible', [
+      'expected_state' => Job::STATE_FAILURE,
+      'expected_message' => '',
+      'max_retries' => '1',
+      'retry_delay' => 1,
+    ]);
+
+    return [[$first_job], [$second_job]];
+  }
+
+  /**
+   * @covers ::processQueue
    */
   public function testTimeLimit() {
     $this->queue->setProcessingTime(2);
@@ -114,9 +166,9 @@ class ProcessorTest extends KernelTestBase {
     $second_job = Job::create('sleepy', ['test' => '1']);
     $third_job = Job::create('sleepy', ['test' => '1']);
 
-    $this->queue->getBackend()->enqueueJob($first_job);
-    $this->queue->getBackend()->enqueueJob($second_job);
-    $this->queue->getBackend()->enqueueJob($third_job);
+    $this->queue->enqueueJob($first_job);
+    $this->queue->enqueueJob($second_job);
+    $this->queue->enqueueJob($third_job);
 
     $num_processed = $this->processor->processQueue($this->queue);
     $this->assertEquals(2, $num_processed);

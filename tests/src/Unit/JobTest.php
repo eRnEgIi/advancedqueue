@@ -62,6 +62,8 @@ class JobTest extends UnitTestCase {
    * @covers ::setState
    * @covers ::getMessage
    * @covers ::setMessage
+   * @covers ::getNumRetries
+   * @covers ::setNumRetries
    * @covers ::getAvailableTime
    * @covers ::setAvailableTime
    * @covers ::getProcessedTime
@@ -109,6 +111,10 @@ class JobTest extends UnitTestCase {
     $this->assertEquals($job_definition['message'], $job->getMessage());
     $job->setMessage('Test!');
     $this->assertEquals('Test!', $job->getMessage());
+
+    $this->assertEquals(0, $job->getNumRetries());
+    $job->setNumRetries(4);
+    $this->assertEquals(4, $job->getNumRetries());
 
     $this->assertEquals($job_definition['available'], $job->getAvailableTime());
     $job->setAvailableTime(1509018580);

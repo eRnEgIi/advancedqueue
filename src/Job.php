@@ -60,6 +60,13 @@ class Job {
   protected $message;
 
   /**
+   * The number of retries.
+   *
+   * @var int
+   */
+  protected $numRetries = 0;
+
+  /**
    * The availability timestamp.
    *
    * @var int
@@ -100,6 +107,7 @@ class Job {
     $this->payload = $definition['payload'];
     $this->state = $definition['state'];
     $this->message = !empty($definition['message']) ? $definition['message'] : NULL;
+    $this->numRetries = !empty($definition['num_retries']) ? $definition['num_retries'] : 0;
     $this->available = !empty($definition['available']) ? (int) $definition['available'] : 0;
     $this->processed = !empty($definition['processed']) ? (int) $definition['processed'] : 0;
     $this->expires = !empty($definition['expires']) ? (int) $definition['expires'] : 0;
@@ -290,6 +298,29 @@ class Job {
    */
   public function setMessage($message) {
     $this->message = $message;
+    return $this;
+  }
+
+  /**
+   * Gets the number of times this job was retried.
+   *
+   * @return int
+   *   The number of retries.
+   */
+  public function getNumRetries() {
+    return $this->numRetries;
+  }
+
+  /**
+   * Sets the number of times this job was retried.
+   *
+   * @param int $num_retries
+   *   The number of retries.
+   *
+   * @return $this
+   */
+  public function setNumRetries($num_retries) {
+    $this->numRetries = $num_retries;
     return $this;
   }
 

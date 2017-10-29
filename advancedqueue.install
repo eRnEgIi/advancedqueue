@@ -50,6 +50,13 @@ function advancedqueue_schema() {
         'size' => 'medium',
         'description' => 'The job message, stored after processing the job.',
       ],
+      'num_retries' => [
+        'type' => 'int',
+        'not null' => TRUE,
+        'default' => 0,
+        'size' => 'small',
+        'description' => 'The number of times the job has been retried.',
+      ],
       'available' => [
         'type' => 'int',
         'not null' => TRUE,

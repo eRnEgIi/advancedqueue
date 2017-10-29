@@ -84,7 +84,7 @@ class Processor implements ProcessorInterface {
     catch (\Exception $e) {
       $job_type = NULL;
       $result = JobResult::failure($e->getMessage());
-      $this->onException($e, $job);
+      watchdog_exception('cron', $e);
     }
 
     // Update the job with the result.
@@ -96,11 +96,15 @@ class Processor implements ProcessorInterface {
     if ($job->getState() == Job::STATE_SUCCESS) {
       $queue_backend->onSuccess($job);
     }
-    elseif ($job->getState() == Job::STATE_FAILURE) {
-      // The job will be retried if the job type allows it, as long as
-      // the reason for the failure is not an exception.
-      if ($job_type && $job_type->getMaxRetries() && FALSE) {
-        $queue_backend->retryJob($job, $job_type->getRetryDelay());
+    elseif ($job->getState() == Job::STATE_FAILURE && !$job_type) {
+      // The job failed because of an exception, no need to retry.
+      $queue_backend->onFailure($job);
+    }
+    elseif ($job->getState() == Job::STATE_FAILURE && $job_type) {
+      $max_retries = !is_null($result->getMaxRetries()) ? $result->getMaxRetries() : $job_type->getMaxRetries();
+      $retry_delay = !is_null($result->getRetryDelay()) ? $result->getRetryDelay() : $job_type->getRetryDelay();
+      if ($job->getNumRetries() < $max_retries) {
+        $queue_backend->retryJob($job, $retry_delay);
       }
       else {
         $queue_backend->onFailure($job);
@@ -117,17 +121,5 @@ class Processor implements ProcessorInterface {
    *   The job.
    */
   protected function onBeforeProcessing(Job $job) {}
-
-  /**
-   * Called when an exception is thrown while processing a job.
-   *
-   * @param \Exception $exception
-   *   The thrown exception.
-   * @param \Drupal\advancedqueue\Job $job
-   *   The job.
-   */
-  protected function onException(\Exception $exception, Job $job) {
-    watchdog_exception('cron', $exception);
-  }
 
 }

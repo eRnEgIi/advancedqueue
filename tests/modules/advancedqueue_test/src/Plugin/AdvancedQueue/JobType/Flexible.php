@@ -23,7 +23,12 @@ class Flexible extends JobTypeBase {
       throw new \Exception($payload['expected_exception']);
     }
 
-    return new JobResult($payload['expected_state'], $payload['expected_message']);
+    return new JobResult(
+      $payload['expected_state'],
+      $payload['expected_message'],
+      isset($payload['max_retries']) ? $payload['max_retries'] : NULL,
+      isset($payload['retry_delay']) ? $payload['retry_delay'] : NULL
+    );
   }
 
 }
