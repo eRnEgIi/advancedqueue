@@ -3,6 +3,7 @@
 namespace Drupal\advancedqueue\Command;
 
 // @codingStandardsIgnoreStart
+use Drupal\advancedqueue\JobResult;
 use Drupal\advancedqueue\ProcessorInterface;
 use Drupal\Console\Core\Command\Command;
 use Drupal\Console\Core\Command\Shared\CommandTrait;

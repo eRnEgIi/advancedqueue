@@ -4,6 +4,7 @@ namespace Drupal\advancedqueue;
 
 use Drupal\Core\Config\Entity\ConfigEntityListBuilder;
 use Drupal\Core\Entity\EntityInterface;
+use Drupal\Core\Url;
 
 /**
  * Defines the list builder for queues.
@@ -38,6 +39,24 @@ class QueueListBuilder extends ConfigEntityListBuilder {
     $row['jobs'] = implode(' | ', $jobs);
 
     return $row + parent::buildRow($entity);
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function getDefaultOperations(EntityInterface $entity) {
+    /** @var \Drupal\advancedqueue\Entity\QueueInterface $entity */
+    $operations = parent::getDefaultOperations($entity);
+
+    if ($entity->getBackendId() === 'database') {
+      $operations['jobs'] = [
+        'title' => t('List jobs'),
+        'weight' => -20,
+        'url' => Url::fromRoute('view.queue_jobs.page_1', ['arg_0' => $entity->id()]),
+      ];
+    }
+
+    return $operations;
   }
 
 }

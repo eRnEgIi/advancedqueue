@@ -19,3 +19,16 @@ function advancedqueue_cron() {
     $queue_processor->processQueue($queue);
   }
 }
+
+/**
+ * Implements hook_theme().
+ */
+function advancedqueue_theme() {
+  return [
+    'advancedqueue_state_icon' => [
+      'variables' => [
+        'state' => NULL,
+      ]
+    ]
+  ];
+}

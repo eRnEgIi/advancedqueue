@@ -32,3 +32,19 @@ advancedqueue_backend_configuration:
     lease_time:
       type: integer
       label: 'Lease time'
+
+views.field.advancedqueue_json:
+  type: views_field
+  label: 'Json'
+  mapping:
+    key:
+      type: string
+      label: 'key'
+
+views.field.advancedqueue_job_state:
+  type: views_field
+  label: 'job state'
+  mapping:
+    icon:
+      type: boolean
+      label: 'Icon'
