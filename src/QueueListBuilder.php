@@ -52,7 +52,7 @@ class QueueListBuilder extends ConfigEntityListBuilder {
       $operations['jobs'] = [
         'title' => t('List jobs'),
         'weight' => -20,
-        'url' => Url::fromRoute('view.queue_jobs.page_1', ['arg_0' => $entity->id()]),
+        'url' => Url::fromRoute('view.advancedqueue_jobs.page_1', ['arg_0' => $entity->id()]),
       ];
     }
 
