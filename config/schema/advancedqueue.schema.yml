@@ -43,7 +43,7 @@ views.field.advancedqueue_json:
 
 views.field.advancedqueue_job_state:
   type: views_field
-  label: 'job state'
+  label: 'Job state'
   mapping:
     icon:
       type: boolean

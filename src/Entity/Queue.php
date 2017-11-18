@@ -112,7 +112,7 @@ class Queue extends ConfigEntityBase implements QueueInterface {
   /**
    * The plugin collection that holds the backend plugin.
    *
-   * @var \Drupal\commerce\CommerceSinglePluginCollection
+   * @var \Drupal\advancedqueue\BackendPluginCollection
    */
   protected $pluginCollection;
 
@@ -237,7 +237,7 @@ class Queue extends ConfigEntityBase implements QueueInterface {
    *
    * Ensures the plugin collection is initialized before returning it.
    *
-   * @return \Drupal\commerce\CommerceSinglePluginCollection
+   * @return \Drupal\advancedqueue\BackendPluginCollection
    *   The backend plugin collection.
    */
   protected function getBackendCollection() {

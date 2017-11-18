@@ -50,13 +50,14 @@ class QueueForm extends EntityForm {
     // Use the first available backend as the default value.
     if (!$queue->getBackendId()) {
       $backend_ids = array_keys($backends);
-      $backend = reset($backend_ids);
-      $queue->setBackendId($backend);
+      $backend_id = reset($backend_ids);
+      $queue->setBackendId($backend_id);
     }
     // The form state will have a backend value if #ajax was used.
-    $backend = $form_state->getValue('backend', $queue->getBackendId());
+    $backend_id = $form_state->getValue('backend', $queue->getBackendId());
     // Pass the configuration only if the backend hasn't been changed via #ajax.
-    $backend_configuration = $queue->getBackendId() == $backend ? $queue->getBackendConfiguration() : [];
+    $backend_configuration = $queue->getBackendId() == $backend_id ? $queue->getBackendConfiguration() : [];
+    $backend = $this->backendManager->createInstance($backend_id, $backend_configuration);
 
     $wrapper_id = Html::getUniqueId('queue-form');
     $form['#tree'] = TRUE;
@@ -83,7 +84,7 @@ class QueueForm extends EntityForm {
       '#type' => 'radios',
       '#title' => $this->t('Backend'),
       '#options' => $backends,
-      '#default_value' => $backend,
+      '#default_value' => $backend_id,
       '#required' => TRUE,
       '#disabled' => !$queue->isNew(),
       '#limit_validation_errors' => [],
@@ -94,11 +95,19 @@ class QueueForm extends EntityForm {
       '#access' => count($backends) > 1,
     ];
     $form['configuration'] = [
-      '#type' => 'commerce_plugin_configuration',
-      '#plugin_type' => 'advancedqueue_backend',
-      '#plugin_id' => $backend,
-      '#default_value' => $backend_configuration,
+      '#type' => 'container',
+      // The backend needs to be initialized with the defaults before the new
+      // configuration is processed in validateForm() / submitForm().
+      '#default_configuration' => $backend_configuration,
+      // NestedArray::setValue() crashes when switching between two plugins
+      // that share a configuration element of the same name, but not the
+      // same type (e.g. "amount" of type number/commerce_price).
+      // Configuration must be keyed by plugin ID in $form_state to prevent
+      // that, either on this level, or in a parent form element.
+      '#parents' => ['configuration', $backend_id],
     ];
+    $form['configuration'] = $backend->buildConfigurationForm($form['configuration'], $form_state);
+
     $form['processor'] = [
       '#type' => 'radios',
       '#title' => $this->t('Process the queue via:'),
@@ -130,12 +139,27 @@ class QueueForm extends EntityForm {
   /**
    * {@inheritdoc}
    */
+  public function validateForm(array &$form, FormStateInterface $form_state) {
+    parent::validateForm($form, $form_state);
+
+    $values = $form_state->getValues();
+    $backend = $this->backendManager->createInstance($values['backend'], $form['configuration']['#default_configuration']);
+    $backend->validateConfigurationForm($form['configuration'], $form_state);
+  }
+
+  /**
+   * {@inheritdoc}
+   */
   public function submitForm(array &$form, FormStateInterface $form_state) {
     parent::submitForm($form, $form_state);
 
+    $values = $form_state->getValues();
+    /** @var \Drupal\advancedqueue\Plugin\AdvancedQueue\Backend\BackendInterface $backend */
+    $backend = $this->backendManager->createInstance($values['backend'], $form['configuration']['#default_configuration']);
+    $backend->submitConfigurationForm($form['configuration'], $form_state);
     /** @var \Drupal\advancedqueue\Entity\QueueInterface $queue */
     $queue = $this->entity;
-    $queue->setBackendConfiguration($form_state->getValue(['configuration']));
+    $queue->setBackendConfiguration($backend->getConfiguration());
   }
 
   /**
