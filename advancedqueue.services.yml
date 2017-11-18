@@ -9,4 +9,4 @@ services:
 
   advancedqueue.processor:
     class: \Drupal\advancedqueue\Processor
-    arguments: ['@datetime.time', '@plugin.manager.advancedqueue_job_type']
+    arguments: ['@event_dispatcher', '@datetime.time', '@plugin.manager.advancedqueue_job_type']

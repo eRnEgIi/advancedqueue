@@ -3,7 +3,10 @@
 namespace Drupal\advancedqueue;
 
 use Drupal\advancedqueue\Entity\QueueInterface;
+use Drupal\advancedqueue\Event\AdvancedQueueEvents;
+use Drupal\advancedqueue\Event\JobEvent;
 use Drupal\Component\Datetime\TimeInterface;
+use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 
 /**
  * Provides the default queue processor.
@@ -11,6 +14,13 @@ use Drupal\Component\Datetime\TimeInterface;
  * @todo Throw events.
  */
 class Processor implements ProcessorInterface {
+
+  /**
+   * The event dispatcher.
+   *
+   * @var \Symfony\Component\EventDispatcher\EventDispatcherInterface
+   */
+  protected $eventDispatcher;
 
   /**
    * The current time.
@@ -29,12 +39,15 @@ class Processor implements ProcessorInterface {
   /**
    * Constructs a new Processor object.
    *
+   * @param \Symfony\Component\EventDispatcher\EventDispatcherInterface $event_dispatcher
+   *   The event dispatcher.
    * @param \Drupal\Component\Datetime\TimeInterface $time
    *   The current time.
    * @param \Drupal\advancedqueue\JobTypeManager $job_type_manager
    *   The queue job type manager.
    */
-  public function __construct(TimeInterface $time, JobTypeManager $job_type_manager) {
+  public function __construct(EventDispatcherInterface $event_dispatcher, TimeInterface $time, JobTypeManager $job_type_manager) {
+    $this->eventDispatcher = $event_dispatcher;
     $this->time = $time;
     $this->jobTypeManager = $job_type_manager;
   }
@@ -75,7 +88,7 @@ class Processor implements ProcessorInterface {
    * {@inheritdoc}
    */
   public function processJob(Job $job, QueueInterface $queue) {
-    $this->onBeforeProcessing($job);
+    $this->eventDispatcher->dispatch(AdvancedQueueEvents::PRE_PROCESS, new JobEvent($job));
 
     try {
       $job_type = $this->jobTypeManager->createInstance($job->getType());
@@ -91,6 +104,7 @@ class Processor implements ProcessorInterface {
     $job->setState($result->getState());
     $job->setMessage($result->getMessage());
 
+    $this->eventDispatcher->dispatch(AdvancedQueueEvents::POST_PROCESS, new JobEvent($job));
     // Pass the job back to the backend.
     $queue_backend = $queue->getBackend();
     if ($job->getState() == Job::STATE_SUCCESS) {
@@ -113,13 +127,5 @@ class Processor implements ProcessorInterface {
 
     return $result;
   }
-
-  /**
-   * Called before a job is processed.
-   *
-   * @param \Drupal\advancedqueue\Job $job
-   *   The job.
-   */
-  protected function onBeforeProcessing(Job $job) {}
 
 }
