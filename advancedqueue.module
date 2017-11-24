@@ -12,7 +12,7 @@ use Drupal\advancedqueue\Entity\QueueInterface;
  */
 function advancedqueue_cron() {
   $queue_processor = \Drupal::service('advancedqueue.processor');
-  $queue_storage = \Drupal::entityTypeManager()->getStorage('queue');
+  $queue_storage = \Drupal::entityTypeManager()->getStorage('advancedqueue_queue');
   /** @var \Drupal\advancedqueue\Entity\QueueInterface[] $queues */
   $queues = $queue_storage->loadByProperties(['processor' => QueueInterface::PROCESSOR_CRON]);
   foreach ($queues as $queue) {
