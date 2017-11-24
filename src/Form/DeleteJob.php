@@ -48,7 +48,7 @@ class DeleteJob extends ConfirmFormBase {
    * {@inheritdoc}
    */
   public function getCancelUrl() {
-    return Url::fromRoute('view.queue_jobs.page_1', ['arg_0' => $this->queue->id()]);
+    return Url::fromRoute('view.advancedqueue_jobs.page_1', ['arg_0' => $this->queue->id()]);
   }
 
   /**
