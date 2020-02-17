@@ -1,5 +1,5 @@
-name: advancedqueue tet
+name: 'Advanced Queue Test'
 core: 8.x
 type: module
 dependencies:
-  - advancedqueue
+  - advancedqueue:advancedqueue

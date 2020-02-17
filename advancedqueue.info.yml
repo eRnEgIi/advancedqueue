@@ -1,4 +1,4 @@
-name: 'Advanced queue'
+name: 'Advanced Queue'
 type: module
 description: 'Provides a better Queue API.'
 core: 8.x
