@@ -3,3 +3,5 @@ type: module
 description: 'Provides a better Queue API.'
 core_version_requirement: ^8.7.7 || ^9
 package: Other
+dependencies:
+  - drupal:views

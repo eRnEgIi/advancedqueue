@@ -2,8 +2,10 @@ langcode: en
 status: true
 dependencies:
   module:
-    - advancedqueue
     - user
+  enforced:
+    module:
+      - advancedqueue
 id: advancedqueue_jobs
 label: 'Advanced queue jobs'
 module: views
