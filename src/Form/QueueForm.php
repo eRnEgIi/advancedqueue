@@ -9,6 +9,9 @@ use Drupal\Core\Entity\EntityForm;
 use Drupal\Core\Form\FormStateInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
+/**
+ * Queue form.
+ */
 class QueueForm extends EntityForm {
 
   /**

@@ -13,7 +13,7 @@ use Symfony\Component\Console\Output\OutputInterface;
 // @codingStandardsIgnoreEnd
 
 /**
- * Class QueueListCommand.
+ * Queue list command.
  *
  * @package Drupal\advancedqueue
  *

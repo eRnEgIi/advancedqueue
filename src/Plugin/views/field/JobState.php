@@ -48,7 +48,6 @@ class JobState extends FieldPluginBase {
     $state_options = self::getOptions();
     $label = isset($state_options[$state]) ? $state_options[$state] : $state;
 
-    $result = NULL;
     if ($this->options['icon']) {
       return [
         '#theme' => 'advancedqueue_state_icon',
