@@ -75,7 +75,7 @@ class QueueListCommand extends Command {
       $rows[] = [
         'id' => $queue->id(),
         'label' => $queue->label(),
-        'jobs' => implode($jobs, ' | '),
+        'jobs' => implode(' | ', $jobs),
       ];
     }
 
