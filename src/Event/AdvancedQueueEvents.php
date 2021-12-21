@@ -28,4 +28,31 @@ final class AdvancedQueueEvents {
    */
   const POST_PROCESS = 'advancedqueue.post_process';
 
+  /**
+   * Name of the event fired when a job was processed successfully.
+   *
+   * @Event
+   *
+   * @see \Drupal\advancedqueue\Event\JobEvent
+   */
+  const ON_SUCCESS = 'advancedqueue.job.on_success';
+
+  /**
+   * Name of the event fired when a job failed and was marked for a retry.
+   *
+   * @Event
+   *
+   * @see \Drupal\advancedqueue\Event\JobEvent
+   */
+  const ON_RETRY = 'advancedqueue.job.on_retry';
+
+  /**
+   * Name of the event fired when a job failed and reached number of retries.
+   *
+   * @Event
+   *
+   * @see \Drupal\advancedqueue\Event\JobEvent
+   */
+  const ON_FAILURE = 'advancedqueue.job.on_failure';
+
 }
