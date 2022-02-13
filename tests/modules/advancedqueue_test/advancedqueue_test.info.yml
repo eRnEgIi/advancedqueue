@@ -1,4 +1,5 @@
 name: 'Advanced Queue Test'
+description: 'Testing module for Advanced Queue'
 type: module
 package: Testing
 dependencies:

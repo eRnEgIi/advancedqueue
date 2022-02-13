@@ -31,7 +31,7 @@ class ProcessorTest extends KernelTestBase {
    *
    * @var array
    */
-  public static $modules = [
+  protected static $modules = [
     'advancedqueue',
     'advancedqueue_test',
   ];
@@ -39,7 +39,7 @@ class ProcessorTest extends KernelTestBase {
   /**
    * {@inheritdoc}
    */
-  protected function setUp() {
+  protected function setUp(): void {
     parent::setUp();
 
     $this->installSchema('advancedqueue', ['advancedqueue']);
