@@ -36,4 +36,11 @@ interface ProcessorInterface {
    */
   public function processJob(Job $job, QueueInterface $queue);
 
+  /**
+   * Stops the processing of the queue.
+   *
+   * @return void
+   */
+  public function stop();
+
 }

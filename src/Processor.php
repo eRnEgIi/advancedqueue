@@ -37,6 +37,13 @@ class Processor implements ProcessorInterface {
   protected $jobTypeManager;
 
   /**
+   * Indicates if the processor should stop.
+   *
+   * @var bool
+   */
+  protected $shouldStop = FALSE;
+
+  /**
    * Constructs a new Processor object.
    *
    * @param \Symfony\Component\EventDispatcher\EventDispatcherInterface $event_dispatcher
@@ -58,6 +65,9 @@ class Processor implements ProcessorInterface {
   public function processQueue(QueueInterface $queue) {
     // Start from a clean slate.
     $queue->getBackend()->cleanupQueue();
+
+    $this->shouldStop = FALSE;
+
     // Allow unlimited processing time only on the CLI.
     $processing_time = $queue->getProcessingTime();
     if ($processing_time == 0 && PHP_SAPI != 'cli') {
@@ -67,6 +77,9 @@ class Processor implements ProcessorInterface {
     $num_processed = 0;
 
     while (TRUE) {
+      if ($this->shouldStop) {
+        break;
+      }
       $job = $queue->getBackend()->claimJob();
       if (!$job) {
         // The queue is empty. Stop here.
@@ -125,6 +138,13 @@ class Processor implements ProcessorInterface {
     }
 
     return $result;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function stop() {
+    $this->shouldStop = TRUE;
   }
 
 }

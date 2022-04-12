@@ -61,6 +61,18 @@ class AdvancedQueueCommands extends DrushCommands {
       throw new \Exception(dt('Could not find queue "@queue_id".', ['@queue_id' => $queue_id]));
     }
 
+    if (extension_loaded('pcntl')) {
+      pcntl_async_signals(true);
+
+      pcntl_signal(SIGTERM, function () {
+        $this->processor->stop();
+      });
+
+      pcntl_signal(SIGINT, function () {
+        $this->processor->stop();
+      });
+    }
+
     $start = microtime(TRUE);
     $num_processed = $this->processor->processQueue($queue);
     $elapsed = microtime(TRUE) - $start;
