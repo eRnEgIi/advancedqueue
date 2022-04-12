@@ -6,7 +6,9 @@ use Drupal\advancedqueue\Entity\QueueInterface;
 use Drupal\advancedqueue\Event\AdvancedQueueEvents;
 use Drupal\advancedqueue\Event\JobEvent;
 use Drupal\Component\Datetime\TimeInterface;
+use Drupal\Core\Utility\Error;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
+use Psr\Log\LoggerInterface;
 
 /**
  * Provides the default queue processor.
@@ -37,6 +39,13 @@ class Processor implements ProcessorInterface {
   protected $jobTypeManager;
 
   /**
+   * A logger instance.
+   *
+   * @var \Psr\Log\LoggerInterface
+   */
+  protected $logger;
+
+  /**
    * Indicates if the processor should stop.
    *
    * @var bool
@@ -53,10 +62,15 @@ class Processor implements ProcessorInterface {
    * @param \Drupal\advancedqueue\JobTypeManager $job_type_manager
    *   The queue job type manager.
    */
-  public function __construct(EventDispatcherInterface $event_dispatcher, TimeInterface $time, JobTypeManager $job_type_manager) {
+  public function __construct(EventDispatcherInterface $event_dispatcher, TimeInterface $time, JobTypeManager $job_type_manager, LoggerInterface $logger = NULL) {
+    if ($logger === NULL) {
+      @trigger_error('Calling Processor::__construct() without the $logger argument is deprecated in 8.x-1.0 and will be required before 8.x-2.0.', E_USER_DEPRECATED);
+      $logger = \Drupal::service('logger.channel.cron');
+    }
     $this->eventDispatcher = $event_dispatcher;
     $this->time = $time;
     $this->jobTypeManager = $job_type_manager;
+    $this->logger = $logger;
   }
 
   /**
@@ -107,10 +121,12 @@ class Processor implements ProcessorInterface {
       $job_type = $this->jobTypeManager->createInstance($job->getType());
       $result = $job_type->process($job);
     }
-    catch (\Exception $e) {
+    catch (\Throwable $e) {
       $job_type = NULL;
       $result = JobResult::failure($e->getMessage());
-      watchdog_exception('cron', $e);
+
+      $variables = Error::decodeException($e);
+      $this->logger->error('%type: @message in %function (line %line of %file).', $variables);
     }
 
     // Update the job with the result.
