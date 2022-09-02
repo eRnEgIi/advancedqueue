@@ -223,6 +223,17 @@ class DatabaseBackendTest extends KernelTestBase {
   }
 
   /**
+   * @covers ::loadJob
+   */
+  public function testLoadJob() {
+    $job = Job::create('simple', ['test' => '1']);
+    $this->firstQueue->getBackend()->enqueueJob($job);
+    $claimed_job = $this->firstQueue->getBackend()->claimJob();
+    $loaded_job = $this->firstQueue->getBackend()->loadJob($claimed_job->getId());
+    $this->assertEquals($loaded_job, $claimed_job);
+  }
+
+  /**
    * Changes the current time.
    *
    * @param int $new_time
