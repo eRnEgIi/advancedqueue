@@ -61,10 +61,12 @@ class Processor implements ProcessorInterface {
    *   The current time.
    * @param \Drupal\advancedqueue\JobTypeManager $job_type_manager
    *   The queue job type manager.
+   * @param \Psr\Log\LoggerInterface|null $logger
+   *   The logger.
    */
   public function __construct(EventDispatcherInterface $event_dispatcher, TimeInterface $time, JobTypeManager $job_type_manager, LoggerInterface $logger = NULL) {
     if ($logger === NULL) {
-      @trigger_error('Calling Processor::__construct() without the $logger argument is deprecated in 8.x-1.0 and will be required before 8.x-2.0.', E_USER_DEPRECATED);
+      @trigger_error('Calling Processor::__construct() without the $logger argument is deprecated in advancedqueue:8.x-1.0 and will be required before advancedqueue:8.x-2.0. See https://www.drupal.org/project/advancedqueue/issues/3192113', E_USER_DEPRECATED);
       $logger = \Drupal::service('logger.channel.cron');
     }
     $this->eventDispatcher = $event_dispatcher;

@@ -62,7 +62,7 @@ class AdvancedQueueCommands extends DrushCommands {
     }
 
     if (extension_loaded('pcntl')) {
-      pcntl_async_signals(true);
+      pcntl_async_signals(TRUE);
 
       pcntl_signal(SIGTERM, function () {
         $this->processor->stop();

@@ -38,8 +38,6 @@ interface ProcessorInterface {
 
   /**
    * Stops the processing of the queue.
-   *
-   * @return void
    */
   public function stop();
 

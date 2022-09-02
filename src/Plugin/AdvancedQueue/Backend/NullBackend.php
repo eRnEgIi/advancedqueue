@@ -3,9 +3,6 @@
 namespace Drupal\advancedqueue\Plugin\AdvancedQueue\Backend;
 
 use Drupal\advancedqueue\Job;
-use Drupal\Component\Datetime\TimeInterface;
-use Drupal\Core\Database\Connection;
-use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
  * Provides the null queue backend.
@@ -22,12 +19,12 @@ class NullBackend extends BackendBase implements SupportsDeletingJobsInterface, 
   /**
    * {@inheritdoc}
    */
-  public function createQueue() { }
+  public function createQueue() {}
 
   /**
    * {@inheritdoc}
    */
-  public function deleteQueue() { }
+  public function deleteQueue() {}
 
   /**
    * {@inheritdoc}
@@ -49,17 +46,17 @@ class NullBackend extends BackendBase implements SupportsDeletingJobsInterface, 
   /**
    * {@inheritdoc}
    */
-  public function enqueueJob(Job $job, $delay = 0) { }
+  public function enqueueJob(Job $job, $delay = 0) {}
 
   /**
    * {@inheritdoc}
    */
-  public function enqueueJobs(array $jobs, $delay = 0) { }
+  public function enqueueJobs(array $jobs, $delay = 0) {}
 
   /**
    * {@inheritdoc}
    */
-  public function retryJob(Job $job, $delay = 0) { }
+  public function retryJob(Job $job, $delay = 0) {}
 
   /**
    * {@inheritdoc}
@@ -71,21 +68,21 @@ class NullBackend extends BackendBase implements SupportsDeletingJobsInterface, 
   /**
    * {@inheritdoc}
    */
-  public function onSuccess(Job $job) { }
+  public function onSuccess(Job $job) {}
 
   /**
    * {@inheritdoc}
    */
-  public function onFailure(Job $job) { }
+  public function onFailure(Job $job) {}
 
   /**
    * {@inheritdoc}
    */
-  public function releaseJob($job_id) { }
+  public function releaseJob($job_id) {}
 
   /**
    * {@inheritdoc}
    */
-  public function deleteJob($job_id) { }
+  public function deleteJob($job_id) {}
 
 }
