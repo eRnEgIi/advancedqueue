@@ -2,6 +2,7 @@
 
 namespace Drupal\Tests\advancedqueue\Kernel;
 
+use Prophecy\PhpUnit\ProphecyTrait;
 use Drupal\advancedqueue\Entity\Queue;
 use Drupal\advancedqueue\Job;
 use Drupal\Component\Datetime\TimeInterface;
@@ -12,6 +13,8 @@ use Drupal\KernelTests\KernelTestBase;
  * @group advancedqueue
  */
 class DatabaseBackendTest extends KernelTestBase {
+
+  use ProphecyTrait;
 
   /**
    * The first tested queue.
