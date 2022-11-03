@@ -156,7 +156,7 @@ class QueueForm extends EntityForm {
       '#tree' => TRUE,
     ];
 
-    $form['threshold']['type']= [
+    $form['threshold']['type'] = [
       '#type' => 'select',
       '#title' => $this->t('Remove completed items'),
       '#description' => $this->t('Remove completed items based on items count or number of days.'),
@@ -176,14 +176,14 @@ class QueueForm extends EntityForm {
     $form['threshold']['limit'] = [
       '#type' => 'select',
       '#title' => $threshold_type == QueueInterface::QUEUE_THRESHOLD_DAYS ? $this->t('Number of days') : $this->t('Number of items'),
-      '#description' =>  $threshold_type == QueueInterface::QUEUE_THRESHOLD_DAYS ?  $this->t('How long to keep completed items in the database.') : $this->t('Number of completed items to keep in the database.'),
+      '#description' => $threshold_type == QueueInterface::QUEUE_THRESHOLD_DAYS ? $this->t('How long to keep completed items in the database.') : $this->t('Number of completed items to keep in the database.'),
       '#field_suffix' => $threshold_type == QueueInterface::QUEUE_THRESHOLD_DAYS ? $this->t('days') : $this->t('items'),
       '#options' => $threshold_type == QueueInterface::QUEUE_THRESHOLD_DAYS ? array_combine(QueueInterface::QUEUE_THRESHOLD_DAYS_LIMITS, QueueInterface::QUEUE_THRESHOLD_DAYS_LIMITS) : array_combine(QueueInterface::QUEUE_THRESHOLD_ITEMS_LIMITS, QueueInterface::QUEUE_THRESHOLD_ITEMS_LIMITS),
       '#default_value' => $threshold_limit,
       '#access' => !empty($threshold_type),
     ];
 
-    $form['threshold']['state']= [
+    $form['threshold']['state'] = [
       '#type' => 'select',
       '#title' => $this->t('Completed jobs state to remove'),
       '#description' => $this->t('State of completed items to remove.'),

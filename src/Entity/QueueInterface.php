@@ -160,14 +160,15 @@ interface QueueInterface extends ConfigEntityInterface, EntityWithPluginCollecti
   public function setProcessingTime($processing_time);
 
   /**
-   * Return number of items to keep.
+   * Gets the number of queue items to keep.
    *
    * @return int
+   *   The number of items to keep.
    */
   public function getThreshold();
 
   /**
-   * Number the queue items to keep.
+   * Set the number of queue items to keep.
    *
    * @param int $threshold
    *   The number of items. 0 for unlimited.
