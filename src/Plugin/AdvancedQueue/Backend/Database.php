@@ -2,6 +2,8 @@
 
 namespace Drupal\advancedqueue\Plugin\AdvancedQueue\Backend;
 
+use Drupal\advancedqueue\Entity\Queue;
+use Drupal\advancedqueue\Entity\QueueInterface;
 use Drupal\advancedqueue\Job;
 use Drupal\Component\Datetime\TimeInterface;
 use Drupal\Core\Database\Connection;
@@ -87,6 +89,58 @@ class Database extends BackendBase implements SupportsDeletingJobsInterface, Sup
       ->condition('expires', 0, '<>')
       ->condition('expires', $this->time->getCurrentTime(), '<')
       ->execute();
+
+    // Cleanup old queue items.
+    $this->cleanupQueueItems();
+  }
+
+  /**
+   * Cleanup old queue items.
+   */
+  protected function cleanupQueueItems() {
+    $queue = Queue::load($this->queueId);
+    $threshold = $queue->getThreshold();
+
+    if (empty($threshold['type']) || empty($threshold['limit'])) {
+      return;
+    }
+
+    // We always clean successfully.
+    // But we could as well failures.
+    $states = $threshold['state'] === 'all' ? [
+      Job::STATE_SUCCESS,
+      Job::STATE_FAILURE,
+    ] : [JOB::STATE_SUCCESS];
+
+    // Get limits.
+    $limit = $threshold['limit'];
+
+    // Specifics for each type of cleanups. For date based, calculate
+    // timestamp. For deletion based on count, get proper timestamp by querying.
+    if ($threshold['type'] == QueueInterface::QUEUE_THRESHOLD_DAYS) {
+      $limit = $threshold['limit'] * 60 * 60 * 24;
+      $delete_before = $this->time->getCurrentTime() - $limit;
+
+    }
+    else {
+      $delete_before = $this->connection
+        ->select('advancedqueue', 'a')
+        ->fields('a', ['processed'])
+        ->condition('state', $states, 'IN')
+        ->condition('queue_id', $this->queueId)
+        ->orderBy('processed', 'DESC')
+        ->range($limit - 1, 1)
+        ->execute()
+        ->fetchField();
+    }
+
+    if ($delete_before) {
+      $this->connection->delete('advancedqueue')
+        ->condition('queue_id', $this->queueId)
+        ->condition('processed', $delete_before, '<')
+        ->condition('state', $states, 'IN')
+        ->execute();
+    }
   }
 
   /**
