@@ -1,0 +1,8 @@
+name: 'Advanced Queue RabbitMQ Backend'
+type: module
+description: 'RabbitMQ Backend for Advanced Queue.'
+package: Other
+core_version_requirement: ^9.1 || ^10
+dependencies:
+  - advancedqueue:advancedqueue
+  - rabbitmq:rabbitmq
