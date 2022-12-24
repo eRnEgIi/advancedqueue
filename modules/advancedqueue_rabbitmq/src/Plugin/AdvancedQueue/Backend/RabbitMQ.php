@@ -251,6 +251,13 @@ class RabbitMQ extends BackendBase {
     $job = FALSE;
     $callback = function (AMQPMessage $msg) use (&$job){
       $properties = $msg->get_properties();
+      $num_retries = 0;
+      if (!empty($properties['application_headers'])) {
+        $data = $properties['application_headers']->getNativeData();
+        if (!empty($data['x-num-retries'])) {
+          $num_retries = $data['x-num-retries'];
+        }
+      }
       // Build the item to pass to the queue worker.
       $item = [
         'id' => $msg->getDeliveryTag(),
@@ -260,7 +267,7 @@ class RabbitMQ extends BackendBase {
         'payload' => json_decode($msg->body, TRUE),
         'state' => Job::STATE_QUEUED,
         'expires' => $this->time->getCurrentTime() + $this->configuration['lease_time'],
-        'num_retries' => '',
+        'num_retries' => $num_retries,
       ];
       // Remove the item from the queue.
       $msg->getChannel()->basic_ack($item['id']);
