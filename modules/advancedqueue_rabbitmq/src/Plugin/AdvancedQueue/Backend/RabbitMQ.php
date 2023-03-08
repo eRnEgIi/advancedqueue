@@ -7,6 +7,7 @@ use Drupal\advancedqueue\Plugin\AdvancedQueue\Backend\BackendBase;
 use Drupal\advancedqueue\Plugin\AdvancedQueue\Backend\SupportsListingJobsInterface;
 use Drupal\Core\Form\FormStateInterface;
 use PhpAmqpLib\Channel\AMQPChannel;
+use PhpAmqpLib\Exception\AMQPIOWaitException;
 use PhpAmqpLib\Exception\AMQPProtocolChannelException;
 use PhpAmqpLib\Exception\AMQPTimeoutException;
 use PhpAmqpLib\Message\AMQPMessage;
@@ -38,6 +39,13 @@ class RabbitMQ extends BackendBase {
   protected $channel;
 
   /**
+   * Continue listening ?
+   *
+   * @var bool
+   */
+  protected $continueListening = FALSE;
+
+  /**
    * {@inheritdoc}
    */
   public static function create(ContainerInterface $container, array $configuration, $plugin_id, $plugin_definition) {
@@ -51,14 +59,15 @@ class RabbitMQ extends BackendBase {
    */
   public function defaultConfiguration() {
     return parent::defaultConfiguration() + [
-      'passive' => FALSE,
-      'durable' => TRUE,
-      'exclusive' => FALSE,
-      'auto_delete' => TRUE,
-      'nowait' => FALSE,
-      'arguments' => [],
-      'ticket' => NULL,
-    ];
+        'passive' => FALSE,
+        'durable' => TRUE,
+        'exclusive' => FALSE,
+        'auto_delete' => FALSE,
+        'nowait' => FALSE,
+        'arguments' => [],
+        'ticket' => NULL,
+        'timeout' => 3,
+      ];
   }
 
   /**
@@ -82,7 +91,59 @@ class RabbitMQ extends BackendBase {
         '#title' => $this->t($label)
       ];
     }
+    $form['timeout'] = [
+      '#type' => 'number',
+      '#default_value' => $this->configuration['timeout'],
+      '#title' => $this->t('Timeout'),
+      '#description' => $this->t('Timeout in seconds for waiting for a message from RabbitMQ server.'),
+    ];
     return $form;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function submitConfigurationForm(array &$form, FormStateInterface $form_state) {
+    parent::submitConfigurationForm($form, $form_state);
+    $settings = [
+      'passive',
+      'durable',
+      'exclusive',
+      'auto_delete',
+      'nowait',
+    ];
+    foreach ($settings as $setting) {
+      if ($form_state->hasValue($setting)) {
+        $this->configuration[$setting] = $form_state->getValue($setting);
+      }
+    }
+    if ($form_state->hasValue('timeout') && is_numeric($form_state->getValue('timeout'))) {
+      $this->configuration['timeout'] = $form_state->getValue('timeout');
+    }
+  }
+
+  /**
+   * Mark listening as active.
+   */
+  public function startListening(): void {
+    $this->continueListening = TRUE;
+  }
+
+  /**
+   * Mark listening as inactive.
+   */
+  public function stopListening(): void {
+    $this->continueListening = FALSE;
+  }
+
+  /**
+   * Signal handler.
+   *
+   * On a timeout signal, the connections is already closed, so do not attempt
+   * to shutdown the queue.
+   */
+  public function onTimeout(): void {
+    $this->stopListening();
   }
 
   /**
@@ -198,32 +259,32 @@ class RabbitMQ extends BackendBase {
   public function enqueueJobs(array $jobs, $delay = 0) {
     $channel = $this->getChannel();
     foreach ($jobs as $job) {
-        $job->setQueueId($this->queueId);
-        $job->setState(Job::STATE_QUEUED);
-        if (!$job->getAvailableTime()) {
-          $job->setAvailableTime($this->time->getCurrentTime() + $delay);
-        }
-        // Data must be a string.
-        $item = new AMQPMessage(json_encode($job->getPayload()), [
-          'delivery_mode' => 2,
-          'type' => $job->getType(),
-          'timestamp' => $job->getAvailableTime(),
-          'application_headers' => new AMQPTable([
-            'x-num-retries' => $job->getNumRetries(),
-          ]),
-        ]);
+      $job->setQueueId($this->queueId);
+      $job->setState(Job::STATE_QUEUED);
+      if (!$job->getAvailableTime()) {
+        $job->setAvailableTime($this->time->getCurrentTime() + $delay);
+      }
+      // Data must be a string.
+      $item = new AMQPMessage(json_encode($job->getPayload()), [
+        'delivery_mode' => 2,
+        'type' => $job->getType(),
+        'timestamp' => $job->getAvailableTime(),
+        'application_headers' => new AMQPTable([
+          'x-num-retries' => $job->getNumRetries(),
+        ]),
+      ]);
 
-        // Default exchange and routing keys.
-        $exchange = '';
-        $routingKey = $this->queueId;
+      // Default exchange and routing keys.
+      $exchange = '';
+      $routingKey = $this->queueId;
 
-        // Fetch exchange and routing key if defined,
-        // only consider the first routing key for now.
-        if (isset($this->options['routing_keys'][0])) {
-          [$exchange, $routingKey] = explode('.', $this->options['routing_keys'][0], 2);
-        }
+      // Fetch exchange and routing key if defined,
+      // only consider the first routing key for now.
+      if (isset($this->options['routing_keys'][0])) {
+        [$exchange, $routingKey] = explode('.', $this->options['routing_keys'][0], 2);
+      }
 
-        $channel->batch_basic_publish($item, $exchange, $routingKey);
+      $channel->batch_basic_publish($item, $exchange, $routingKey);
     }
     $channel->publish_batch();
   }
@@ -246,9 +307,15 @@ class RabbitMQ extends BackendBase {
    * {@inheritdoc}
    */
   public function claimJob() {
+    $this->startListening();
     $channel = $this->getChannel();
     $channel->basic_qos(0, 1, FALSE);
-    $job = FALSE;
+    // If there are no jobs, return NULL.
+    if (!$channel->basic_get($this->queueId)) {
+      return NULL;
+    }
+    $job = NULL;
+    pcntl_signal(SIGALRM, [$this, 'onTimeout']);
     $callback = function (AMQPMessage $msg) use (&$job){
       $properties = $msg->get_properties();
       $num_retries = 0;
@@ -273,22 +340,42 @@ class RabbitMQ extends BackendBase {
       $msg->getChannel()->basic_ack($item['id']);
       $job = new Job($item);
     };
-    $channel->basic_consume(
-      $this->queueId,
-      '',
-      false,
-      false,
-      false,
-      false,
-      $callback
-    );
-    while (count($channel->callbacks) && !$job) {
+    $timeout = $this->configuration['timeout'];
+    if (!is_numeric($timeout) || $timeout <= 0) {
+      $timeout = 0;
+    }
+    while ($this->continueListening) {
       try {
-        pcntl_alarm($this->configuration['lease_time']);
-        $channel->wait(NULL, FALSE, $this->configuration['lease_time']);
-        pcntl_alarm(0);
+        $channel->basic_consume(
+          $this->queueId,
+          '',
+          FALSE,
+          FALSE,
+          FALSE,
+          FALSE,
+          $callback
+        );
+        while (count($channel->callbacks) && $this->continueListening && !$job) {
+          if ($timeout) {
+            pcntl_alarm($timeout);
+          }
+          $channel->wait(NULL, FALSE, $timeout);
+          if ($timeout) {
+            pcntl_alarm(0);
+          }
+          $this->stopListening();
+        }
+      } catch (AMQPIOWaitException $e) {
+        $this->stopListening();
+        $channel->close();
       } catch (AMQPTimeoutException $e) {
-
+        // If there are no more jobs available, stop listening.
+        if (!$channel->basic_get($this->queueId)) {
+          $this->stopListening();
+        }
+        else {
+          $this->startListening();
+        }
       }
     }
     return $job;
