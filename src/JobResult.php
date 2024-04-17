@@ -74,7 +74,7 @@ class JobResult {
    *
    * @return static
    */
-  public static function success($message = '', $max_retries = NULL, $retry_delay = NULL, $abort = FALSE) {
+  public static function success($message = '', $abort = FALSE) {
     return new static(Job::STATE_SUCCESS, $message, NULL, NULL, $abort);
   }
 
