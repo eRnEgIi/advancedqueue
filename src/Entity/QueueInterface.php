@@ -192,4 +192,22 @@ interface QueueInterface extends ConfigEntityInterface, EntityWithPluginCollecti
    */
   public function isLocked();
 
+  /**
+   * Gets if the processor should stop when the queue is empty.
+   *
+   * @return bool
+   *   TRUE if the processor should stop, FALSE if not.
+   */
+  public function getStopWhenEmpty();
+
+  /**
+   * Sets if the processor should stop when the queue is empty.
+   *
+   * @param bool $stop_when_empty
+   *   TRUE if the processor should stop, FALSE if not.
+   *
+   * @return $this
+   */
+  public function setStopWhenEmpty(bool $stop_when_empty);
+
 }

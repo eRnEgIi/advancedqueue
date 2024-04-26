@@ -22,6 +22,9 @@ advancedqueue.advancedqueue_queue.*:
     locked:
       type: boolean
       label: 'Locked'
+    stop_when_empty:
+      type: boolean
+      label: 'Stop when empty'
     threshold:
       type: mapping
       mapping:

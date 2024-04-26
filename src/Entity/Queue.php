@@ -48,6 +48,7 @@ use Drupal\Core\Entity\EntityStorageInterface;
  *     "processing_time",
  *     "threshold",
  *     "locked",
+ *     "stop_when_empty",
  *   },
  *   links = {
  *     "add-form" = "/admin/config/system/queues/add",
@@ -123,6 +124,13 @@ class Queue extends ConfigEntityBase implements QueueInterface {
    * @var \Drupal\advancedqueue\BackendPluginCollection
    */
   protected $pluginCollection;
+
+  /**
+   * Whether the processor should stop when the queue is empty.
+   *
+   * @var bool
+   */
+  protected $stop_when_empty = TRUE;
 
   /**
    * {@inheritdoc}
@@ -291,6 +299,21 @@ class Queue extends ConfigEntityBase implements QueueInterface {
     foreach ($entities as $entity) {
       $entity->getBackend()->deleteQueue();
     }
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function getStopWhenEmpty() {
+    return $this->stop_when_empty;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function setStopWhenEmpty(bool $stop_when_empty) {
+    $this->stop_when_empty = $stop_when_empty;
+    return $this;
   }
 
 }
