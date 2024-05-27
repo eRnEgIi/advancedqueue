@@ -85,6 +85,7 @@ class JobTest extends UnitTestCase {
       // A queued job wouldn't have these two set, but we need it for the test.
       'message' => 'Test',
       'processed' => 1509018586,
+      'num_retries' => 0,
     ];
     $job = new Job($job_definition);
 

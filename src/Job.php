@@ -415,6 +415,7 @@ class Job {
       'available' => $this->available,
       'processed' => $this->processed,
       'expires' => $this->expires,
+      'num_retries' => $this->numRetries,
     ];
   }
 
