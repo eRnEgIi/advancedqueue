@@ -17,7 +17,7 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
  *   label = @Translation("Database"),
  * )
  */
-class Database extends BackendBase implements SupportsDeletingJobsInterface, SupportsListingJobsInterface, SupportsReleasingJobsInterface, SupportsLoadingJobsInterface {
+class Database extends BackendBase implements SupportsDeletingJobsInterface, SupportsListingJobsInterface, SupportsReleasingJobsInterface, SupportsLoadingJobsInterface, SupportsDetectingDuplicateJobsInterface {
 
   /**
    * The database connection.
@@ -194,9 +194,36 @@ class Database extends BackendBase implements SupportsDeletingJobsInterface, Sup
       // but that doesn't give us the inserted job IDs.
       $query = $this->connection->insert('advancedqueue')->fields($fields);
       $job_id = $query->execute();
-
       $job->setId($job_id);
     }
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function getDuplicateJobs(Job $job): array {
+    $fingerprint = $job->getFingerprint();
+    if (empty($fingerprint)) {
+      throw new \InvalidArgumentException('Job must have its fingerprint set.');
+    }
+
+    $query = $this->connection->select('advancedqueue', 'aq')
+      ->fields('aq')
+      ->condition('queue_id', $this->queueId)
+      ->condition('fingerprint', $fingerprint)
+      ->condition('state', [Job::STATE_QUEUED, Job::STATE_PROCESSING], 'IN');
+
+    if ($job->getId() !== NULL) {
+      $query->condition('job_id', $job->getId(), '<>');
+    }
+    $result = $query->execute();
+    $job_definitions = $result->fetchAllAssoc('job_id', \PDO::FETCH_ASSOC);
+
+    $jobs = [];
+    foreach ($job_definitions as $job_id => $job_definition) {
+      $jobs[$job_id] = $this->constructJobFromDefinition($job_definition);
+    }
+    return $jobs;
   }
 
   /**

@@ -86,6 +86,7 @@ class JobTest extends UnitTestCase {
       'message' => 'Test',
       'processed' => 1509018586,
       'num_retries' => 0,
+      'fingerprint' => NULL,
     ];
     $job = new Job($job_definition);
 

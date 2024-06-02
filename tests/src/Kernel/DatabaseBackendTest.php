@@ -3,6 +3,8 @@
 namespace Drupal\Tests\advancedqueue\Kernel;
 
 use Drupal\advancedqueue\Entity\Queue;
+use Drupal\advancedqueue\Entity\QueueInterface;
+use Drupal\advancedqueue\Exception\DuplicateJobException;
 use Drupal\advancedqueue\Job;
 use Drupal\Component\Datetime\TimeInterface;
 use Drupal\KernelTests\KernelTestBase;
@@ -37,6 +39,7 @@ class DatabaseBackendTest extends KernelTestBase {
    */
   protected static $modules = [
     'advancedqueue',
+    'advancedqueue_test',
   ];
 
   /**
@@ -202,6 +205,55 @@ class DatabaseBackendTest extends KernelTestBase {
   }
 
   /**
+   * Tests handling of duplicate jobs when duplicates should not be avoided.
+   *
+   * The simple plugin has the default setting of not avoiding duplicates.
+   */
+  public function testAvoidDuplicatesFalse() {
+    $job = Job::create('simple', ['test' => '1']);
+    $this->firstQueue->enqueueJob($job);
+
+    $this->assertQueuedCount(1, $this->firstQueue, "The first copy of job was queued.");
+
+    // Confirm that the backend does requeue the same job.
+    $job = Job::create('simple', ['test' => '1']);
+    $this->firstQueue->enqueueJob($job);
+
+    $this->assertQueuedCount(2, $this->firstQueue, "The second copy of the job was queued.");
+  }
+
+  /**
+   * Tests handling of duplicate jobs when duplicates should be avoided.
+   */
+  public function testAvoidDuplicatesTrue() {
+    $job = Job::create('avoid_duplicates', ['test' => '1']);
+    $this->firstQueue->enqueueJob($job);
+
+    $this->assertQueuedCount(1, $this->firstQueue, "The first copy of job was queued.");
+
+    // Confirm that the backend does not requeue the same job.
+    $job = Job::create('avoid_duplicates', ['test' => '1']);
+    $this->expectException(DuplicateJobException::class, "A duplicate job was rejected.");
+    $this->firstQueue->enqueueJob($job);
+
+    $this->assertQueuedCount(1, $this->firstQueue, "The second copy of the job was not queued.");
+
+    // Confirm that the backend can queue identical jobs in two different
+    // queues.
+    $job = Job::create('avoid_duplicates', ['test' => '1']);
+    $this->secondQueue->getBackend()->enqueueJob($job);
+
+    $this->assertQueuedCount(1, $this->secondQueue, "The same job was queued in the second queue.");
+
+    // Confirm that the same queue can hold unique jobs of different types with
+    // identical payloads.
+    $job = Job::create('avoid_duplicates', ['test' => '1']);
+    $this->firstQueue->getBackend()->enqueueJob($job);
+
+    $this->assertQueuedCount(2, $this->firstQueue, "A job of a different type with the same payload was queued.");
+  }
+
+  /**
    * @covers ::cleanupQueue
    */
   public function testQueueCleanup() {
@@ -271,6 +323,25 @@ class DatabaseBackendTest extends KernelTestBase {
     $this->assertEquals($expected_queue_id, $job->getQueueId());
     $this->assertEquals(Job::STATE_QUEUED, $job->getState());
     $this->assertEquals(635814000 + $expected_delay, $job->getAvailableTime());
+  }
+
+  /**
+   * Asserts the count of queued jobs in a queue.
+   *
+   * @param int $expected_count
+   *   The expected number of jobs.
+   * @param \Drupal\advancedqueue\Entity\QueueInterface $queue
+   *   The queue.
+   * @param string $message
+   *   (optional) The assertion message.
+   */
+  protected function assertQueuedCount($expected_count, QueueInterface $queue, $message = NULL) {
+    if (empty($message)) {
+      $message = "The queue contains {$expected_count} queued jobs.";
+    }
+
+    $counts = $queue->getBackend()->countJobs();
+    $this->assertEquals($expected_count, $counts[Job::STATE_QUEUED], $message);
   }
 
 }
