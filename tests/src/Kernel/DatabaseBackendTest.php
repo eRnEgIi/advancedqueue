@@ -2,11 +2,11 @@
 
 namespace Drupal\Tests\advancedqueue\Kernel;
 
-use Prophecy\PhpUnit\ProphecyTrait;
 use Drupal\advancedqueue\Entity\Queue;
 use Drupal\advancedqueue\Job;
 use Drupal\Component\Datetime\TimeInterface;
 use Drupal\KernelTests\KernelTestBase;
+use Prophecy\PhpUnit\ProphecyTrait;
 
 /**
  * @coversDefaultClass \Drupal\advancedqueue\Plugin\AdvancedQueue\Backend\Database

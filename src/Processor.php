@@ -7,8 +7,8 @@ use Drupal\advancedqueue\Event\AdvancedQueueEvents;
 use Drupal\advancedqueue\Event\JobEvent;
 use Drupal\Component\Datetime\TimeInterface;
 use Drupal\Core\Utility\Error;
-use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Psr\Log\LoggerInterface;
+use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 
 /**
  * Provides the default queue processor.
