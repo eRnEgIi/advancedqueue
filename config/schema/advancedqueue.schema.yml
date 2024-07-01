@@ -12,7 +12,7 @@ advancedqueue.advancedqueue_queue.*:
       type: string
       label: 'Backend'
     backend_configuration:
-      type: advancedqueue.backend.[%parent.plugin]
+      type: advancedqueue.backend.[%parent.backend]
     processor:
       type: string
       label: 'Processor'
@@ -38,7 +38,7 @@ advancedqueue.advancedqueue_queue.*:
           type: string
           label: 'Threshold state'
 
-advancedqueue.backend.*:
+advancedqueue.backend.database:
   type: advancedqueue_backend_configuration
 
 advancedqueue_backend_configuration:
