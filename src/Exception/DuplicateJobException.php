@@ -7,13 +7,13 @@ use Drupal\advancedqueue\Job;
 /**
  * Exception thrown when a job is detected as a duplicate.
  *
- * This is thrown when a new job being considered for queuing is recognised as
+ * This is thrown when a new job being considered for queueing is recognized as
  * a duplicate of one or more jobs that are already queued.
  */
 class DuplicateJobException extends \Exception {
 
   /**
-   * The job submitted for enqueuing.
+   * The job submitted for enqueueing.
    *
    * @var \Drupal\advancedqueue\Job
    */
@@ -32,7 +32,7 @@ class DuplicateJobException extends \Exception {
    * @param string $message
    *   A message describing the duplicate situation.
    * @param \Drupal\advancedqueue\Job $job
-   *   The job that was submitted for enqueuing which had existing duplicates.
+   *   The job that was submitted for enqueueing which had existing duplicates.
    * @param array[\Drupal\advancedqueue\Job|int|string] $duplicates
    *   An array of duplicate jobs or duplicate job ids. Keyed by job id.
    */
@@ -43,7 +43,7 @@ class DuplicateJobException extends \Exception {
   }
 
   /**
-   * Get the job submitted for enqueuing.
+   * Get the job submitted for enqueueing.
    *
    * @return \Drupal\advancedqueue\Job
    *   The job.

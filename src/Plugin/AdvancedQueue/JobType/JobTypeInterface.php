@@ -67,7 +67,7 @@ interface JobTypeInterface extends PluginInspectionInterface {
   public function process(Job $job);
 
   /**
-   * Handles existing jobs detected as duplicates when enqueing a new job.
+   * Handles existing jobs detected as duplicates when enqueuing a new job.
    *
    * A function can be used to execute a range of different strategies with
    * regard to duplicate jobs:
@@ -81,7 +81,7 @@ interface JobTypeInterface extends PluginInspectionInterface {
    * - to discard the new job and leave the duplicate intact, return NULL.
    *
    * @param \Drupal\advancedqueue\Job $job
-   *   The new job submitted for enqueuing.
+   *   The new job submitted for enqueueing.
    * @param array[\Drupal\advancedqueue\Job|string|int] $duplicates
    *   An array of jobs or job ids that are duplicates of the new job.
    *   Keyed by job id.

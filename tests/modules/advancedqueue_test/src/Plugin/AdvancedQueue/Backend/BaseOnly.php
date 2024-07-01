@@ -42,7 +42,9 @@ class BaseOnly extends BackendBase {
   /**
    * {@inheritdoc}
    */
-  public function countJobs() {}
+  public function countJobs() {
+    return [];
+  }
 
   /**
    * {@inheritdoc}

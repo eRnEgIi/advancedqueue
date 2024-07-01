@@ -154,7 +154,7 @@ class Queue extends ConfigEntityBase implements QueueInterface {
   }
 
   /**
-   * Prepare a job for enqueuing.
+   * Prepare a job for enqueueing.
    *
    * @param \Drupal\advancedqueue\Job $job
    *   The job to prepare.
@@ -163,7 +163,7 @@ class Queue extends ConfigEntityBase implements QueueInterface {
    *   A job to enqueue. This may or may not be the $job object supplied.
    *
    * @throws \Drupal\advancedqueue\Exception\InvalidBackendException
-   *   Throws an exception if the queue's backend cannnot handle the given job.
+   *   Throws an exception if the queue's backend cannot handle the given job.
    */
   protected function prepareJob(Job $job): Job {
     $job->setQueueId($this->id());
@@ -293,9 +293,11 @@ class Queue extends ConfigEntityBase implements QueueInterface {
     // Invoke the setters to clear related properties.
     if ($property_name == 'backend') {
       $this->setBackendId($value);
+      return $this;
     }
     elseif ($property_name == 'backend_configuration') {
       $this->setBackendConfiguration($value);
+      return $this;
     }
     else {
       return parent::set($property_name, $value);

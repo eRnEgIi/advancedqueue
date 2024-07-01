@@ -251,9 +251,10 @@ class QueueForm extends EntityForm {
    * {@inheritdoc}
    */
   public function save(array $form, FormStateInterface $form_state) {
-    $this->entity->save();
+    $save = $this->entity->save();
     $this->messenger()->addStatus($this->t('Saved the %label queue.', ['%label' => $this->entity->label()]));
     $form_state->setRedirect('entity.advancedqueue_queue.collection');
+    return $save;
   }
 
 }
