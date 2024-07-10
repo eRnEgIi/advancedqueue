@@ -168,7 +168,7 @@ class Queue extends ConfigEntityBase implements QueueInterface {
   protected function prepareJob(Job $job): Job {
     $job->setQueueId($this->id());
     $job_type_manager = \Drupal::service('plugin.manager.advancedqueue_job_type');
-    if (!$job_type_manager->getDefinition($job->getType())['allow_duplicates']) {
+    if (!$job_type_manager->getDefinition($job->getType())['allow_duplicates'] ?? TRUE) {
       if (!$this->getBackend() instanceof SupportsDetectingDuplicateJobsInterface) {
         throw new InvalidBackendException(strtr("Backend :type doesn't support detecting duplicate jobs", [':type' => $this->getBackend()->getLabel()]));
       }
