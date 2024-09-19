@@ -1,0 +1,20 @@
+advancedqueue.backend.rabbitmq:
+  type: mapping
+  mapping:
+    lease_time:
+      type: integer
+      label: 'Lease time'
+    passive:
+      type: boolean
+      label: 'Passive'
+    durable:
+      type: boolean
+    exclusive:
+      type: boolean
+    auto_delete:
+      type: boolean
+    nowait:
+      type: boolean
+    timeout:
+      type: integer
+      label: 'Timeout'
