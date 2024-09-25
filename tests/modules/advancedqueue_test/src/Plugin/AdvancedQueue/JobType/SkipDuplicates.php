@@ -2,6 +2,7 @@
 
 namespace Drupal\advancedqueue_test\Plugin\AdvancedQueue\JobType;
 
+use Drupal\advancedqueue\Backend\BackendInterface;
 use Drupal\advancedqueue\Job;
 use Drupal\advancedqueue\JobResult;
 use Drupal\advancedqueue\Plugin\AdvancedQueue\JobType\JobTypeBase;
@@ -28,7 +29,7 @@ class SkipDuplicates extends JobTypeBase {
    * {@inheritdoc}
    */
   public function handleDuplicateJobs(Job $job, array $duplicates, BackendInterface $backend): ?Job {
-    // Return a null to cancel enqueing of the new job.
+    // Return a null to cancel enqueuing of the new job.
     return NULL;
   }
   
