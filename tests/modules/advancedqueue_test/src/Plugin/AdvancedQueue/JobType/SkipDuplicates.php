@@ -7,15 +7,15 @@ use Drupal\advancedqueue\JobResult;
 use Drupal\advancedqueue\Plugin\AdvancedQueue\JobType\JobTypeBase;
 
 /**
- * Avoid duplicates job type.
+ * Skip duplicate job.
  *
  * @AdvancedQueueJobType(
- *   id = "avoid_duplicates",
- *   label = @Translation("Avoid duplicates"),
+ *   id = "skip_duplicates",
+ *   label = @Translation("Skip duplicates"),
  *   allow_duplicates = false,
  * )
  */
-class AvoidDuplicates extends JobTypeBase {
+class SkipDuplicates extends JobTypeBase {
 
   /**
    * {@inheritdoc}
@@ -24,4 +24,12 @@ class AvoidDuplicates extends JobTypeBase {
     return JobResult::success();
   }
 
+  /**
+   * {@inheritdoc}
+   */
+  public function handleDuplicateJobs(Job $job, array $duplicates, BackendInterface $backend): ?Job {
+    // Return a null to cancel enqueing of the new job.
+    return NULL;
+  }
+  
 }
