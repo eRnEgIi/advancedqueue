@@ -2,7 +2,7 @@
 
 namespace Drupal\advancedqueue_test\Plugin\AdvancedQueue\JobType;
 
-use Drupal\advancedqueue\Backend\BackendInterface;
+use Drupal\advancedqueue\Plugin\AdvancedQueue\Backend\BackendInterface;
 use Drupal\advancedqueue\Job;
 use Drupal\advancedqueue\JobResult;
 use Drupal\advancedqueue\Plugin\AdvancedQueue\JobType\JobTypeBase;
