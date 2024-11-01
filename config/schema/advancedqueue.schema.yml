@@ -41,6 +41,9 @@ advancedqueue.advancedqueue_queue.*:
 advancedqueue.backend.database:
   type: advancedqueue_backend_configuration
 
+advancedqueue.backend.*:
+  type: advancedqueue_backend_configuration
+
 advancedqueue_backend_configuration:
   type: mapping
   mapping:
