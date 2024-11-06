@@ -116,6 +116,10 @@ class Processor implements ProcessorInterface {
         $num_processed++;
       }
 
+      if ($result->getAbort()){
+        break;
+      }
+
       if ($processing_time && $this->time->getCurrentTime() >= $expected_end) {
         // Time limit reached. Stop here.
         break;

@@ -38,6 +38,13 @@ class JobResult {
   protected $retryDelay;
 
   /**
+   * Whether or not to abort processing.
+   *
+   * @var int
+   */
+  protected $abort;
+
+  /**
    * Constructs a new JobResult object.
    *
    * @param string $state
@@ -48,12 +55,15 @@ class JobResult {
    *   The maximum number of retries.
    * @param int $retry_delay
    *   The retry delay, in seconds.
+   * @param bool $abort
+   *    Whether or not to abort processing.
    */
-  public function __construct($state, $message = '', $max_retries = NULL, $retry_delay = NULL) {
+  public function __construct($state, $message = '', $max_retries = NULL, $retry_delay = NULL, $abort = FALSE) {
     $this->state = $state;
     $this->message = $message;
     $this->maxRetries = $max_retries;
     $this->retryDelay = $retry_delay;
+    $this->abort = $abort;
   }
 
   /**
@@ -64,8 +74,8 @@ class JobResult {
    *
    * @return static
    */
-  public static function success($message = '') {
-    return new static(Job::STATE_SUCCESS, $message);
+  public static function success($message = '', $max_retries = NULL, $retry_delay = NULL, $abort = FALSE) {
+    return new static(Job::STATE_SUCCESS, $message, NULL, NULL, $abort);
   }
 
   /**
@@ -83,8 +93,8 @@ class JobResult {
    *
    * @return static
    */
-  public static function failure($message = '', $max_retries = NULL, $retry_delay = NULL) {
-    return new static(Job::STATE_FAILURE, $message, $max_retries, $retry_delay);
+  public static function failure($message = '', $max_retries = NULL, $retry_delay = NULL, $abort = FALSE) {
+    return new static(Job::STATE_FAILURE, $message, $max_retries, $retry_delay, $abort);
   }
 
   /**
@@ -126,6 +136,16 @@ class JobResult {
    */
   public function getRetryDelay() {
     return $this->retryDelay;
+  }
+
+  /**
+   * Gets the abort preference.
+   *
+   * @return bool
+   *   Whether or not to abort the current process.
+   */
+  public function getAbort() {
+    return $this->abort;
   }
 
 }
