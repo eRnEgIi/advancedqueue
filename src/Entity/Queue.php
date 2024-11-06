@@ -51,6 +51,7 @@ use Drupal\Core\Entity\EntityStorageInterface;
  *     "threshold",
  *     "locked",
  *     "stop_when_empty",
+ *     "suspended",
  *   },
  *   links = {
  *     "add-form" = "/admin/config/system/queues/add",
@@ -119,6 +120,13 @@ class Queue extends ConfigEntityBase implements QueueInterface {
    * @var bool
    */
   protected $locked = FALSE;
+
+  /**
+   * Whether the queue is suspended, indicating that it should not process any more items.
+   *
+   * @var bool
+   */
+  protected $suspended = FALSE;
 
   /**
    * The plugin collection that holds the backend plugin.
@@ -275,6 +283,22 @@ class Queue extends ConfigEntityBase implements QueueInterface {
    */
   public function isLocked() {
     return (bool) $this->locked;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function isSuspended() {
+    return (bool) $this->suspended;
+  }
+
+  /**
+   * {@inheritdoc}
+   */
+  public function setSuspended(bool $suspended)
+  {
+    $this->suspended = $suspended;
+    return $this;
   }
 
   /**

@@ -25,6 +25,9 @@ advancedqueue.advancedqueue_queue.*:
     stop_when_empty:
       type: boolean
       label: 'Stop when empty'
+    suspended:
+      type: boolean
+      label: 'Suspended'
     threshold:
       type: mapping
       mapping:

@@ -201,6 +201,13 @@ class QueueForm extends EntityForm {
       '#description' => $this->t('If checked, the processor will stop when the queue is empty.'),
       '#default_value' => $queue->getStopWhenEmpty(),
     ];
+    
+    $form['suspended'] = [
+      '#type' => 'checkbox',
+      '#title' => $this->t('Suspended'),
+      '#default_value' => $queue->get('suspended'),
+      '#description' => $this->t('Suspend the queue from processing more Jobs.'),
+    ];
 
     return $form;
   }

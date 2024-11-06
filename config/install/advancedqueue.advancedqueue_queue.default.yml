@@ -10,6 +10,7 @@ processor: cron
 processing_time: 90
 locked: false
 stop_when_empty: true
+suspended: false
 threshold:
   type: 0
   limit: 0
