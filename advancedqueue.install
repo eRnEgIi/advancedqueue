@@ -91,6 +91,7 @@ function advancedqueue_schema() {
       'queue_expires' => ['expires'],
       'fingerprint' => ['fingerprint'],
       'queue_processed' => ['processed'],
+      'type' => ['type'],
     ],
   ];
 
@@ -133,5 +134,16 @@ function advancedqueue_update_8104() {
   if (!$schema->fieldExists('advancedqueue', 'fingerprint')) {
     $schema->addField('advancedqueue', 'fingerprint', $spec['advancedqueue']['fields']['fingerprint']);
     $schema->addIndex('advancedqueue', 'fingerprint', ['fingerprint'], $spec['advancedqueue']);
+  }
+}
+
+/**
+ * Add an index on the "type" column.
+ */
+function advancedqueue_update_8105() {
+  $spec = advancedqueue_schema();
+  $schema = \Drupal::database()->schema();
+  if (!$schema->indexExists('advancedqueue', 'type')) {
+    $schema->addIndex('advancedqueue', 'type', ['type'], $spec['advancedqueue']);
   }
 }
