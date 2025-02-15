@@ -161,11 +161,13 @@ class Queue extends ConfigEntityBase implements QueueInterface {
 
   /**
    * Prepare a job for enqueueing.
+   * 
+   * If a null is returned, this is an instruction to discard the job.
    *
    * @param \Drupal\advancedqueue\Job $job
    *   The job to prepare.
    *
-   * @return \Drupal\advancedqueue\Job
+   * @return \Drupal\advancedqueue\Job|null
    *   A job to enqueue. This may or may not be the $job object supplied.
    *
    * @throws \Drupal\advancedqueue\Exception\InvalidBackendException
