@@ -48,14 +48,14 @@ class DuplicatesUnsupportedBackendTest extends KernelTestBase {
   }
 
   /**
-   * Tests that a job that avoids duplicates cannot be queued.
+   * Tests that a job that rejects duplicates cannot be queued.
    */
-  public function testAvoidDuplicates() {
+  public function testRejectsDuplicates() {
     // A job that does not avoid duplicates can be queued.
     $job = Job::create('simple', ['test' => '1']);
     $this->queue->enqueueJob($job);
 
-    $job = Job::create('avoid_duplicates', ['test' => '1']);
+    $job = Job::create('reject_duplicates', ['test' => '1']);
     $this->expectException(InvalidBackendException::class);
     $this->queue->enqueueJob($job);
   }

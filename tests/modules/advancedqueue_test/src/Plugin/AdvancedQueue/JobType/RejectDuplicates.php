@@ -7,15 +7,17 @@ use Drupal\advancedqueue\JobResult;
 use Drupal\advancedqueue\Plugin\AdvancedQueue\JobType\JobTypeBase;
 
 /**
- * Avoid duplicates job type.
+ * Throw an exception on duplicate job.
+ * 
+ * Relies on the parent implementation of handleDuplicateJobs().
  *
  * @AdvancedQueueJobType(
- *   id = "avoid_duplicates",
- *   label = @Translation("Avoid duplicates"),
+ *   id = "reject_duplicates",
+ *   label = @Translation("Reject duplicates"),
  *   allow_duplicates = false,
  * )
  */
-class AvoidDuplicates extends JobTypeBase {
+class RejectDuplicates extends JobTypeBase {
 
   /**
    * {@inheritdoc}

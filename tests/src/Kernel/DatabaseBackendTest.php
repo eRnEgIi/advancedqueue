@@ -205,11 +205,11 @@ class DatabaseBackendTest extends KernelTestBase {
   }
 
   /**
-   * Tests handling of duplicate jobs when duplicates should not be avoided.
+   * Tests handling of duplicate jobs when duplicates should not be rejected.
    *
-   * The simple plugin has the default setting of not avoiding duplicates.
+   * The simple plugin has the default setting of not rejecting duplicates.
    */
-  public function testAvoidDuplicatesFalse() {
+  public function testAcceptDuplicates() {
     $job = Job::create('simple', ['test' => '1']);
     $this->firstQueue->enqueueJob($job);
 
@@ -223,16 +223,16 @@ class DatabaseBackendTest extends KernelTestBase {
   }
 
   /**
-   * Tests handling of duplicate jobs when duplicates should be avoided.
+   * Tests handling of duplicate jobs when duplicates throw an exception.
    */
-  public function testAvoidDuplicatesTrue() {
-    $job = Job::create('avoid_duplicates', ['test' => '1']);
+  public function testRejectDuplicates() {
+    $job = Job::create('reject_duplicates', ['test' => '1']);
     $this->firstQueue->enqueueJob($job);
 
     $this->assertQueuedCount(1, $this->firstQueue, "The first copy of job was queued.");
 
     // Confirm that the backend does not requeue the same job.
-    $job = Job::create('avoid_duplicates', ['test' => '1']);
+    $job = Job::create('reject_duplicates', ['test' => '1']);
     $this->expectException(DuplicateJobException::class, "A duplicate job was rejected.");
     $this->firstQueue->enqueueJob($job);
 
@@ -240,17 +240,33 @@ class DatabaseBackendTest extends KernelTestBase {
 
     // Confirm that the backend can queue identical jobs in two different
     // queues.
-    $job = Job::create('avoid_duplicates', ['test' => '1']);
+    $job = Job::create('reject_duplicates', ['test' => '1']);
     $this->secondQueue->getBackend()->enqueueJob($job);
 
     $this->assertQueuedCount(1, $this->secondQueue, "The same job was queued in the second queue.");
 
     // Confirm that the same queue can hold unique jobs of different types with
     // identical payloads.
-    $job = Job::create('avoid_duplicates', ['test' => '1']);
+    $job = Job::create('reject_duplicates', ['test' => '1']);
     $this->firstQueue->getBackend()->enqueueJob($job);
 
     $this->assertQueuedCount(2, $this->firstQueue, "A job of a different type with the same payload was queued.");
+  }
+
+  /**
+   * Tests handling of duplicate jobs when duplicates should be skipped.
+   */
+  public function testSkipDuplicates() {
+    $job = Job::create('skip_duplicates', ['test' => '1']);
+    $this->firstQueue->enqueueJob($job);
+
+    $this->assertQueuedCount(1, $this->firstQueue, "The first copy of job was queued.");
+
+    // Confirm that the backend does not requeue the same job.
+    $job = Job::create('skip_duplicates', ['test' => '1']);
+    $this->firstQueue->enqueueJob($job);
+
+    $this->assertQueuedCount(1, $this->firstQueue, "The second copy of the job was not queued.");
   }
 
   /**
