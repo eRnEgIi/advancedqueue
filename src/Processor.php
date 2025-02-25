@@ -80,7 +80,7 @@ class Processor implements ProcessorInterface {
    */
   public function processQueue(QueueInterface $queue) {
 
-    if ($queue->isSuspended()){
+    if ($queue->isSuspended()) {
       return 0;
     }
 
@@ -111,12 +111,10 @@ class Processor implements ProcessorInterface {
         }
       }
 
-      if ($job) {
-        $this->processJob($job, $queue);
-        $num_processed++;
-      }
+      $result = $this->processJob($job, $queue);
+      $num_processed++;
 
-      if ($result->getAbort()){
+      if ($result->getAbort()) {
         break;
       }
 
