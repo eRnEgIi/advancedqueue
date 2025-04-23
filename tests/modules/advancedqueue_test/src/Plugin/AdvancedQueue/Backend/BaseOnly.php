@@ -2,19 +2,20 @@
 
 namespace Drupal\advancedqueue_test\Plugin\AdvancedQueue\Backend;
 
+use Drupal\advancedqueue\Attribute\AdvancedQueueBackend;
 use Drupal\advancedqueue\Job;
 use Drupal\advancedqueue\Plugin\AdvancedQueue\Backend\BackendBase;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
 
 /**
  * A test backend that only extends BackendBase.
  *
- * By design it does not implement any additional interfaces.
- *
- * @AdvancedQueueBackend(
- *   id = "base_only",
- *   label = @Translation("Base only"),
- * )
+ * By design, it does not implement any additional interfaces.
  */
+#[AdvancedQueueBackend(
+  id: "base_only",
+  label: new TranslatableMarkup("Base only"),
+)]
 class BaseOnly extends BackendBase {
 
   /**
