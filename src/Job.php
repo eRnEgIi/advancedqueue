@@ -103,6 +103,11 @@ class Job {
    *   The job definition.
    */
   public function __construct(array $definition) {
+    foreach (['type', 'payload', 'state'] as $required_property) {
+      if (empty($definition[$required_property])) {
+        throw new \InvalidArgumentException(sprintf('Missing property "%s"', $required_property));
+      }
+    }
     $this->assertState($definition['state']);
 
     $this->id = !empty($definition['id']) ? $definition['id'] : '';
