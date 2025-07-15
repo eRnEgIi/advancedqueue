@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Drupal\Tests\advancedqueue\Unit;
 
 use Drupal\advancedqueue\Job;

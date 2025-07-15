@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Drupal\advancedqueue_test\Plugin\AdvancedQueue\JobType;
 
 use Drupal\advancedqueue\Attribute\AdvancedQueueJobType;

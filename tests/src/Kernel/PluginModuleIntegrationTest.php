@@ -1,11 +1,15 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Drupal\Tests\advancedqueue\Kernel;
 
 use Drupal\KernelTests\KernelTestBase;
 use Drupal\plugin\PluginType\PluginType;
 
 /**
+ * Tests plugin module integration.
+ *
  * @group advancedqueue
  */
 class PluginModuleIntegrationTest extends KernelTestBase {
