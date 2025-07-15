@@ -144,7 +144,7 @@ class ProcessorTest extends KernelTestBase {
    * @return array
    *   A list of testRetry function arguments.
    */
-  public function retryJobProvider() {
+  public static function retryJobProvider(): array {
     // The first job has job-type-level retry parameters.
     // The second job has result-level retry parameters.
     $first_job = Job::create('retry', ['test' => '1']);
