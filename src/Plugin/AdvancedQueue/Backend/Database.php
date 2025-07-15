@@ -79,7 +79,7 @@ class Database extends BackendBase implements SupportsDeletingJobsInterface, Sup
    */
   public function deleteQueue() {
     // Delete all jobs in the current queue.
-    $this->connection->delete(self::TABLE)
+    $this->connection->delete(static::TABLE)
       ->condition('queue_id', $this->queueId)
       ->execute();
   }
@@ -89,7 +89,7 @@ class Database extends BackendBase implements SupportsDeletingJobsInterface, Sup
    */
   public function cleanupQueue() {
     // Reset expired jobs.
-    $this->connection->update(self::TABLE)
+    $this->connection->update(static::TABLE)
       ->fields([
         'state' => Job::STATE_QUEUED,
         'expires' => 0,
@@ -132,7 +132,7 @@ class Database extends BackendBase implements SupportsDeletingJobsInterface, Sup
     }
     else {
       $delete_before = $this->connection
-        ->select(self::TABLE, 'a')
+        ->select(static::TABLE, 'a')
         ->fields('a', ['processed'])
         ->condition('state', $states, 'IN')
         ->condition('queue_id', $this->queueId)
@@ -143,7 +143,7 @@ class Database extends BackendBase implements SupportsDeletingJobsInterface, Sup
     }
 
     if ($delete_before) {
-      $this->connection->delete(self::TABLE)
+      $this->connection->delete(static::TABLE)
         ->condition('queue_id', $this->queueId)
         ->condition('processed', $delete_before, '<')
         ->condition('state', $states, 'IN')
@@ -162,7 +162,7 @@ class Database extends BackendBase implements SupportsDeletingJobsInterface, Sup
       Job::STATE_SUCCESS => 0,
       Job::STATE_FAILURE => 0,
     ];
-    $query = "SELECT state, COUNT(job_id) FROM {" . self::TABLE . "} WHERE queue_id = :queue_id GROUP BY state";
+    $query = "SELECT state, COUNT(job_id) FROM {" . static::TABLE . "} WHERE queue_id = :queue_id GROUP BY state";
     $counts = $this->connection->query($query, [':queue_id' => $this->queueId])->fetchAllKeyed();
     foreach ($counts as $state => $count) {
       $jobs[$state] = $count;
@@ -200,7 +200,7 @@ class Database extends BackendBase implements SupportsDeletingJobsInterface, Sup
       $fields['payload'] = json_encode($fields['payload']);
       // InsertQuery supports inserting multiple rows at once, which is faster,
       // but that doesn't give us the inserted job IDs.
-      $query = $this->connection->insert(self::TABLE)->fields($fields);
+      $query = $this->connection->insert(static::TABLE)->fields($fields);
       $job_id = $query->execute();
       $job->setId($job_id);
     }
@@ -215,7 +215,7 @@ class Database extends BackendBase implements SupportsDeletingJobsInterface, Sup
       throw new \InvalidArgumentException('Job must have its fingerprint set.');
     }
 
-    $query = $this->connection->select(self::TABLE, 'aq')
+    $query = $this->connection->select(static::TABLE, 'aq')
       ->fields('aq')
       ->condition('queue_id', $this->queueId)
       ->condition('fingerprint', $fingerprint)
@@ -257,7 +257,7 @@ class Database extends BackendBase implements SupportsDeletingJobsInterface, Sup
     // until a job is successfully claimed or we are reasonably sure there
     // are no unclaimed jobs left.
     while (TRUE) {
-      $query = "SELECT * FROM {" . self::TABLE . "}
+      $query = "SELECT * FROM {" . static::TABLE . "}
         WHERE queue_id = :queue_id AND state = :state AND available <= :now AND expires = 0
         ORDER BY available, job_id ASC";
       $params = [
@@ -279,7 +279,7 @@ class Database extends BackendBase implements SupportsDeletingJobsInterface, Sup
       // should really expire.
       $state = Job::STATE_PROCESSING;
       $expires = $this->time->getCurrentTime() + $this->configuration['lease_time'];
-      $update = $this->connection->update(self::TABLE)
+      $update = $this->connection->update(static::TABLE)
         ->fields([
           'state' => $state,
           'expires' => $expires,
@@ -315,7 +315,7 @@ class Database extends BackendBase implements SupportsDeletingJobsInterface, Sup
    * {@inheritdoc}
    */
   public function releaseJob($job_id) {
-    $this->connection->update(self::TABLE)
+    $this->connection->update(static::TABLE)
       ->fields([
         'state' => Job::STATE_QUEUED,
         'expires' => 0,
@@ -328,7 +328,7 @@ class Database extends BackendBase implements SupportsDeletingJobsInterface, Sup
    * {@inheritdoc}
    */
   public function deleteJob($job_id) {
-    $this->connection->delete(self::TABLE)
+    $this->connection->delete(static::TABLE)
       ->condition('job_id', $job_id)
       ->execute();
   }
@@ -340,7 +340,7 @@ class Database extends BackendBase implements SupportsDeletingJobsInterface, Sup
    *   The job.
    */
   protected function updateJob(Job $job) {
-    $this->connection->update(self::TABLE)
+    $this->connection->update(static::TABLE)
       ->fields([
         'payload' => json_encode($job->getPayload()),
         'state' => $job->getState(),
@@ -358,7 +358,7 @@ class Database extends BackendBase implements SupportsDeletingJobsInterface, Sup
    * {@inheritdoc}
    */
   public function loadJob($job_id) {
-    $query = "SELECT * FROM {" . self::TABLE . "} WHERE queue_id = :queue_id AND job_id = :job_id";
+    $query = "SELECT * FROM {" . static::TABLE . "} WHERE queue_id = :queue_id AND job_id = :job_id";
     $params = [
       ':queue_id' => $this->queueId,
       ':job_id' => $job_id,
