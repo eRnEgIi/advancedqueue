@@ -17,7 +17,7 @@ class JobTest extends UnitTestCase {
    * @covers ::getPayload
    * @covers ::getState
    */
-  public function testCreate() {
+  public function testCreate(): void {
     $job = Job::create('test', ['my' => 'data']);
     $this->assertEquals('test', $job->getType());
     $this->assertEquals(['my' => 'data'], $job->getPayload());
@@ -27,7 +27,7 @@ class JobTest extends UnitTestCase {
   /**
    * @covers ::__construct
    */
-  public function testIncompleteDefinition() {
+  public function testIncompleteDefinition(): void {
     $this->expectException(\InvalidArgumentException::class);
     $this->expectExceptionMessage('Missing property "type"');
     new Job([
@@ -39,7 +39,7 @@ class JobTest extends UnitTestCase {
   /**
    * @covers ::__construct
    */
-  public function testInvalidState() {
+  public function testInvalidState(): void {
     $this->expectException(\InvalidArgumentException::class);
     $this->expectExceptionMessage('Invalid state "INVALID" given');
     new Job([
@@ -73,7 +73,7 @@ class JobTest extends UnitTestCase {
    * @covers ::getExpiresTime
    * @covers ::setExpiresTime
    */
-  public function testConstructor() {
+  public function testConstructor(): void {
     $job_definition = [
       'id' => 1,
       'queue_id' => 'default',

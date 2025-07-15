@@ -52,7 +52,7 @@ class QueueTest extends BrowserTestBase {
   /**
    * Tests creating a queue.
    */
-  public function testQueueCreation() {
+  public function testQueueCreation(): void {
     $this->drupalGet('admin/config/system/queues');
     $this->getSession()->getPage()->clickLink('Add queue');
     $this->assertSession()->addressEquals('admin/config/system/queues/add');
@@ -84,7 +84,7 @@ class QueueTest extends BrowserTestBase {
   /**
    * Tests editing a queue.
    */
-  public function testQueueEditing() {
+  public function testQueueEditing(): void {
     $queue = Queue::create([
       'id' => 'test',
       'label' => 'Test',
@@ -117,7 +117,7 @@ class QueueTest extends BrowserTestBase {
   /**
    * Tests deleting a queue.
    */
-  public function testQueueDeletion() {
+  public function testQueueDeletion(): void {
     $queue = Queue::create([
       'id' => 'test',
       'label' => 'Test',

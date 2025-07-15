@@ -21,60 +21,62 @@ class BaseOnly extends BackendBase {
   /**
    * {@inheritdoc}
    */
-  public function enqueueJob(Job $job, $delay = 0) {
+  public function enqueueJob(Job $job, $delay = 0): void {
     $this->enqueueJobs([$job], $delay);
   }
 
   /**
    * {@inheritdoc}
    */
-  public function enqueueJobs(array $jobs, $delay = 0) {}
+  public function enqueueJobs(array $jobs, $delay = 0): void {}
 
   /**
    * {@inheritdoc}
    */
-  public function createQueue() {}
+  public function createQueue(): void {}
 
   /**
    * {@inheritdoc}
    */
-  public function deleteQueue() {}
+  public function deleteQueue(): void {}
 
   /**
    * {@inheritdoc}
    */
-  public function countJobs() {
+  public function countJobs(): array {
     return [];
   }
 
   /**
    * {@inheritdoc}
    */
-  public function retryJob(Job $job, $delay = 0) {}
+  public function retryJob(Job $job, $delay = 0): void {}
 
   /**
    * {@inheritdoc}
    */
-  public function claimJob() {}
+  public function claimJob(): ?Job {
+    return NULL;
+  }
 
   /**
    * {@inheritdoc}
    */
-  public function onSuccess(Job $job) {}
+  public function onSuccess(Job $job): void {}
 
   /**
    * {@inheritdoc}
    */
-  public function onFailure(Job $job) {}
+  public function onFailure(Job $job): void {}
 
   /**
    * {@inheritdoc}
    */
-  public function releaseJob($job_id) {}
+  public function releaseJob($job_id): void {}
 
   /**
    * {@inheritdoc}
    */
-  public function deleteJob($job_id) {}
+  public function deleteJob($job_id): void {}
 
 }
