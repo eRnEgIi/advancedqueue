@@ -73,6 +73,9 @@ function advancedqueue_views_data() {
     'field' => [
       'id' => 'advancedqueue_json',
     ],
+    'filter' => [
+      'id' => 'string',
+    ],
   ];
   $data['advancedqueue']['state'] = [
     'title' => t('State'),
