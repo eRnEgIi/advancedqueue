@@ -55,4 +55,9 @@ abstract class JobTypeBase extends PluginBase implements JobTypeInterface {
     throw new DuplicateJobException("Job rejected because it duplicates existing jobs.", $job, $duplicates);
   }
 
+  /**
+   * {@inheritdoc}
+   */
+  public function onQueueFailure(Job $job) {}
+
 }
