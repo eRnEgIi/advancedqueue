@@ -154,7 +154,7 @@ class Processor implements ProcessorInterface {
     elseif ($job->getState() == Job::STATE_FAILURE && !$job_type) {
       // The job failed because of an exception, no need to retry.
       $queue_backend->onFailure($job);
-      $job_type->onQueueFailure($job);
+      $job_type->onFailure($job);
     }
     elseif ($job->getState() == Job::STATE_FAILURE && $job_type) {
       $max_retries = !is_null($result->getMaxRetries()) ? $result->getMaxRetries() : $job_type->getMaxRetries();
@@ -164,7 +164,7 @@ class Processor implements ProcessorInterface {
       }
       else {
         $queue_backend->onFailure($job);
-        $job_type->onQueueFailure($job);
+        $job_type->onFailure($job);
       }
     }
 

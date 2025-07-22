@@ -58,6 +58,6 @@ abstract class JobTypeBase extends PluginBase implements JobTypeInterface {
   /**
    * {@inheritdoc}
    */
-  public function onQueueFailure(Job $job) {}
+  public function onFailure(Job $job) {}
 
 }

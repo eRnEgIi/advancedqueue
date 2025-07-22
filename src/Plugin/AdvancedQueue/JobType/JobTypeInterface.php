@@ -72,7 +72,7 @@ interface JobTypeInterface extends PluginInspectionInterface {
    * @param \Drupal\advancedqueue\Job $job
    *   The job.
    */
-  public function onQueueFailure(Job $job);
+  public function onFailure(Job $job);
 
   /**
    * Handles existing jobs detected as duplicates when enqueuing a new job.
