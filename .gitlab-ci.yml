@@ -43,5 +43,9 @@ phpcs:
   allow_failure: false
 phpstan:
   allow_failure: false
+phpstan (previous major):
+  rules:
+    # We are only interested in PHPStan on the current version.
+    - when: never
 stylelint:
   allow_failure: false
