@@ -23,7 +23,8 @@ class AdvancedQueueJobType extends Plugin {
    * @param int $max_retries
    *   (optional) The maximum number of retries.
    * @param int $retry_delay
-   *   (optional) The retry delay.
+   *   (optional) The time, in seconds, after which the retried job will become
+   *   available to consumers. Defaults to 0, indicating no delay.
    * @param bool $allow_duplicates
    *   Whether duplicate jobs of this type are allowed.
    */
