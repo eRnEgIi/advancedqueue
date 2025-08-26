@@ -217,6 +217,24 @@ parameters:
 			path: src/Exception/DuplicateJobException.php
 
 		-
+			message: '#^Method Drupal\\advancedqueue\\Form\\BulkActionConfirmForm\:\:buildForm\(\) has parameter \$form with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Form/BulkActionConfirmForm.php
+
+		-
+			message: '#^Method Drupal\\advancedqueue\\Form\\BulkActionConfirmForm\:\:buildForm\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Form/BulkActionConfirmForm.php
+
+		-
+			message: '#^Method Drupal\\advancedqueue\\Form\\BulkActionConfirmForm\:\:submitForm\(\) has parameter \$form with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Form/BulkActionConfirmForm.php
+
+		-
 			message: '#^Method Drupal\\advancedqueue\\Form\\DeleteJob\:\:buildForm\(\) has parameter \$form with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -881,6 +899,60 @@ parameters:
 			identifier: missingType.parameter
 			count: 1
 			path: src/Plugin/views/argument_validator/QueueBackend.php
+
+		-
+			message: '#^Method Drupal\\advancedqueue\\Plugin\\views\\field\\AdvancedQueueBulkForm\:\:__construct\(\) has parameter \$configuration with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Plugin/views/field/AdvancedQueueBulkForm.php
+
+		-
+			message: '#^Method Drupal\\advancedqueue\\Plugin\\views\\field\\AdvancedQueueBulkForm\:\:buildOptionsForm\(\) has parameter \$form with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: src/Plugin/views/field/AdvancedQueueBulkForm.php
+
+		-
+			message: '#^Method Drupal\\advancedqueue\\Plugin\\views\\field\\AdvancedQueueBulkForm\:\:create\(\) has parameter \$configuration with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Plugin/views/field/AdvancedQueueBulkForm.php
+
+		-
+			message: '#^Method Drupal\\advancedqueue\\Plugin\\views\\field\\AdvancedQueueBulkForm\:\:defineOptions\(\) return type has no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Plugin/views/field/AdvancedQueueBulkForm.php
+
+		-
+			message: '#^Method Drupal\\advancedqueue\\Plugin\\views\\field\\AdvancedQueueBulkForm\:\:validateOptionsForm\(\) has parameter \$form with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Plugin/views/field/AdvancedQueueBulkForm.php
+
+		-
+			message: '#^Method Drupal\\advancedqueue\\Plugin\\views\\field\\AdvancedQueueBulkForm\:\:viewsForm\(\) has parameter \$form with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Plugin/views/field/AdvancedQueueBulkForm.php
+
+		-
+			message: '#^Method Drupal\\advancedqueue\\Plugin\\views\\field\\AdvancedQueueBulkForm\:\:viewsFormSubmit\(\) has parameter \$form with no value type specified in iterable type array\.$#'
+			identifier: missingType.iterableValue
+			count: 1
+			path: src/Plugin/views/field/AdvancedQueueBulkForm.php
+
+		-
+			message: '#^Method Drupal\\advancedqueue\\Plugin\\views\\field\\AdvancedQueueBulkForm\:\:viewsFormValidate\(\) has parameter \$form with no type specified\.$#'
+			identifier: missingType.parameter
+			count: 1
+			path: src/Plugin/views/field/AdvancedQueueBulkForm.php
+
+		-
+			message: '#^PHPDoc tag @return with type string is incompatible with native type Drupal\\Core\\StringTranslation\\TranslatableMarkup\.$#'
+			identifier: return.phpDocType
+			count: 1
+			path: src/Plugin/views/field/AdvancedQueueBulkForm.php
 
 		-
 			message: '#^Method Drupal\\advancedqueue\\Plugin\\views\\field\\JobState\:\:buildOptionsForm\(\) has no return type specified\.$#'

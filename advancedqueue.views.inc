@@ -181,6 +181,13 @@ function advancedqueue_views_data() {
       'id' => 'advancedqueue_job_operations',
     ],
   ];
+  $data['advancedqueue']['advancedqueue_bulk_form'] = [
+    'title' => t('Advanced queue operations bulk form'),
+    'help' => t('Add a form element that lets you run operations on multiple queue items.'),
+    'field' => [
+      'id' => 'advancedqueue_bulk_form',
+    ],
+  ];
 
   return $data;
 }
