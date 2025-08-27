@@ -218,4 +218,23 @@ interface QueueInterface extends ConfigEntityInterface, EntityWithPluginCollecti
    */
   public function setStopWhenEmpty(bool $stop_when_empty);
 
+  /**
+   * Checks whether the queue is suspended.
+   *
+   * Suspended queues don't process.
+   *
+   * @return bool
+   *   TRUE if the queue is suspended, FALSE otherwise.
+   */
+  public function isSuspended();
+
+  /**
+   * Sets the suspended status.
+   *
+   * Suspended queues don't process.
+   *
+   * @return $this
+   */
+  public function setSuspended(bool $suspended);
+
 }

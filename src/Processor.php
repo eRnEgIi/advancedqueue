@@ -79,6 +79,11 @@ class Processor implements ProcessorInterface {
    * {@inheritdoc}
    */
   public function processQueue(QueueInterface $queue) {
+
+    if ($queue->isSuspended()) {
+      return 0;
+    }
+
     // Start from a clean slate.
     $queue->getBackend()->cleanupQueue();
     $this->shouldStop = FALSE;
@@ -106,9 +111,11 @@ class Processor implements ProcessorInterface {
         }
       }
 
-      if ($job) {
-        $this->processJob($job, $queue);
-        $num_processed++;
+      $result = $this->processJob($job, $queue);
+      $num_processed++;
+
+      if ($result->getAbort()) {
+        break;
       }
 
       if ($processing_time && $this->time->getCurrentTime() >= $expected_end) {
