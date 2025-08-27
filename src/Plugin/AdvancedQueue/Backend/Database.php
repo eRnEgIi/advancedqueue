@@ -190,7 +190,18 @@ class Database extends BackendBase implements SupportsDeletingJobsInterface, Sup
     /** @var \Drupal\advancedqueue\Job $job */
     foreach ($jobs as $job) {
       $job->setQueueId($this->queueId);
-      $job->setState(Job::STATE_QUEUED);
+
+      // Encode payload with error handling
+      $encoded_payload = $this->encodePayloadSafely($job->getPayload());
+
+      // Encode payload with error handling
+      if (empty($encoded_payload)) {
+        $job->setMessage($this->getJsonErrorMessage());
+        $job->setState(Job::STATE_FAILURE);
+      } else {
+        $job->setState(Job::STATE_QUEUED);
+      }
+
       if (!$job->getAvailableTime()) {
         $job->setAvailableTime($this->time->getCurrentTime() + $delay);
       }
@@ -198,6 +209,7 @@ class Database extends BackendBase implements SupportsDeletingJobsInterface, Sup
       $fields = $job->toArray();
       unset($fields['id']);
       $fields['payload'] = json_encode($fields['payload']);
+
       // InsertQuery supports inserting multiple rows at once, which is faster,
       // but that doesn't give us the inserted job IDs.
       $query = $this->connection->insert(static::TABLE)->fields($fields);
@@ -251,6 +263,61 @@ class Database extends BackendBase implements SupportsDeletingJobsInterface, Sup
     $job->setAvailableTime($this->time->getCurrentTime() + $delay);
     $job->setState(Job::STATE_QUEUED);
     $this->updateJob($job);
+  }
+
+  /**
+   * Safely encode payload to JSON with error detection.
+   *
+   * @param mixed $payload
+   *   The payload to encode.
+   *
+   * @return string|false
+   *   The JSON encoded string or FALSE on failure.
+   */
+  protected function encodePayloadSafely($payload): bool|string {
+    // Clear any previous JSON errors
+    json_encode(null);
+
+    $encoded = json_encode($payload);
+
+    // Check for JSON encoding errors
+    if ($encoded === FALSE || json_last_error() !== JSON_ERROR_NONE) {
+      return FALSE;
+    }
+
+    return $encoded;
+  }
+
+  /**
+   * Get a descriptive error message for JSON encoding failures.
+   *
+   * @return string
+   *   The error message describing the JSON encoding failure.
+   */
+  protected function getJsonErrorMessage(): string {
+    $error_code = json_last_error();
+    $error_msg = json_last_error_msg();
+
+    $messages = [
+      JSON_ERROR_NONE => 'No JSON error occurred',
+      JSON_ERROR_DEPTH => 'Maximum stack depth exceeded',
+      JSON_ERROR_STATE_MISMATCH => 'Underflow or the modes mismatch',
+      JSON_ERROR_CTRL_CHAR => 'Unexpected control character found',
+      JSON_ERROR_SYNTAX => 'Syntax error, malformed JSON',
+      JSON_ERROR_UTF8 => 'Malformed UTF-8 characters, possibly incorrectly encoded',
+      JSON_ERROR_RECURSION => 'One or more recursive references in the value to be encoded',
+      JSON_ERROR_INF_OR_NAN => 'One or more NAN or INF values in the value to be encoded',
+      JSON_ERROR_UNSUPPORTED_TYPE => 'A value of a type that cannot be encoded was given',
+    ];
+
+    $detailed_message = $messages[$error_code] ?? 'Unknown JSON error';
+
+    return sprintf(
+      'JSON encoding failed: %s (Error %d: %s)',
+      $detailed_message,
+      $error_code,
+      $error_msg
+    );
   }
 
   /**
