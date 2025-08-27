@@ -184,7 +184,7 @@ class Database extends BackendBase implements SupportsDeletingJobsInterface, Sup
   public function enqueueJobs(array $jobs, $delay = 0) {
     if (count($jobs) > 1) {
       // Make the inserts atomic, and improve performance on certain engines.
-      $this->connection->startTransaction();
+      $transaction = $this->connection->startTransaction();
     }
 
     /** @var \Drupal\advancedqueue\Job $job */
@@ -203,6 +203,11 @@ class Database extends BackendBase implements SupportsDeletingJobsInterface, Sup
       $query = $this->connection->insert(static::TABLE)->fields($fields);
       $job_id = $query->execute();
       $job->setId($job_id);
+    }
+
+    if (isset($transaction)) {
+      // Commit the transaction.
+      $transaction = NULL;
     }
   }
 
