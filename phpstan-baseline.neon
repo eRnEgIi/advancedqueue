@@ -1075,6 +1075,12 @@ parameters:
 			path: src/QueueListBuilder.php
 
 		-
+			message: '#^Unsafe usage of new static\(\)\.$#'
+			identifier: new.static
+			count: 1
+			path: src/QueueListBuilder.php
+
+		-
 			message: '#^Method Drupal\\advancedqueue_test\\Plugin\\AdvancedQueue\\Backend\\BaseOnly\:\:countJobs\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1

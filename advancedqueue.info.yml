@@ -4,5 +4,3 @@ description: 'Provides a better Queue API.'
 package: Other
 core_version_requirement: ^10.2 || ^11
 configure: entity.advancedqueue_queue.collection
-dependencies:
-  - drupal:views

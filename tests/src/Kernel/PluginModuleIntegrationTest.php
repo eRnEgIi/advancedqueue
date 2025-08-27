@@ -21,7 +21,6 @@ class PluginModuleIntegrationTest extends KernelTestBase {
     'advancedqueue',
     'system',
     'user',
-    'views',
   ];
 
   /**

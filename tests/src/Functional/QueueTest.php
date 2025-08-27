@@ -29,7 +29,6 @@ class QueueTest extends BrowserTestBase {
   protected static $modules = [
     'advancedqueue',
     'block',
-    'views',
     'system',
   ];
 
@@ -141,7 +140,7 @@ class QueueTest extends BrowserTestBase {
    * Tests the view provided by the module.
    */
   public function testQueueView(): void {
-    \Drupal::service('module_installer')->install(['advancedqueue_test']);
+    \Drupal::service('module_installer')->install(['views', 'advancedqueue_test']);
     $this->drupalGet('admin/config/system/queues');
     $this->clickLink('List jobs');
     $this->assertSession()->pageTextContains('No jobs found');
@@ -202,6 +201,31 @@ class QueueTest extends BrowserTestBase {
     // Ensure the number of retries column is excluded from the display as the
     // number of retries is added on the state column.
     $this->assertSession()->pageTextContainsOnce('Number of retries: 1');
+  }
+
+  /**
+   * Tests views integration.
+   */
+  public function testQueueViewsIntegration(): void {
+    \Drupal::service('module_installer')->install(['views']);
+    $queue = Queue::create([
+      'id' => 'test',
+      'label' => 'Test queue',
+      'backend' => 'database',
+      'processor' => QueueInterface::PROCESSOR_DAEMON,
+      'processing_time' => 100,
+    ]);
+    $queue->save();
+    $this->drupalGet('admin/config/system/queues');
+    $this->assertSession()->pageTextContains('Test queue');
+    $this->assertSession()->pageTextMatchesCount(2, '/List jobs/');
+    $this->clickLink('List jobs');
+    $this->assertSession()->pageTextContainsOnce('No jobs found');
+    \Drupal::service('module_installer')->uninstall(['views']);
+    $this->drupalGet('admin/config/system/queues');
+    $this->assertSession()->statusCodeEquals(200);
+    $this->assertSession()->pageTextContains('Test queue');
+    $this->assertSession()->pageTextNotContains('List jobs');
   }
 
 }
