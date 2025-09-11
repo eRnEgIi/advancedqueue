@@ -67,6 +67,14 @@ interface JobTypeInterface extends PluginInspectionInterface {
   public function process(Job $job);
 
   /**
+   * What should be done after ultimate failure.
+   *
+   * @param \Drupal\advancedqueue\Job $job
+   *   The job.
+   */
+  public function onFailure(Job $job);
+
+  /**
    * Handles existing jobs detected as duplicates when enqueuing a new job.
    *
    * A function can be used to execute a range of different strategies with
