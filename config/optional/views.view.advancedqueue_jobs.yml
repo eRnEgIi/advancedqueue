@@ -2,6 +2,7 @@ langcode: en
 status: true
 dependencies:
   module:
+    - advancedqueue
     - user
   enforced:
     module:
@@ -156,6 +157,58 @@ display:
       row:
         type: fields
       fields:
+        advancedqueue_bulk_form:
+          id: advancedqueue_bulk_form
+          table: advancedqueue
+          field: advancedqueue_bulk_form
+          relationship: none
+          group_type: group
+          admin_label: ''
+          plugin_id: advancedqueue_bulk_form
+          label: 'Advanced queue operations bulk form'
+          exclude: false
+          alter:
+            alter_text: false
+            text: ''
+            make_link: false
+            path: ''
+            absolute: false
+            external: false
+            replace_spaces: false
+            path_case: none
+            trim_whitespace: false
+            alt: ''
+            rel: ''
+            link_class: ''
+            prefix: ''
+            suffix: ''
+            target: ''
+            nl2br: false
+            max_length: 0
+            word_boundary: true
+            ellipsis: true
+            more_link: false
+            more_link_text: ''
+            more_link_path: ''
+            strip_tags: false
+            trim: false
+            preserve_tags: ''
+            html: false
+          element_type: ''
+          element_class: ''
+          element_label_type: ''
+          element_label_class: ''
+          element_label_colon: false
+          element_wrapper_type: ''
+          element_wrapper_class: ''
+          element_default_classes: true
+          empty: ''
+          hide_empty: false
+          empty_zero: false
+          hide_alter_empty: true
+          action_title: Action
+          include_exclude: exclude
+          selected_actions: {  }
         job_id:
           table: advancedqueue
           field: job_id
@@ -215,7 +268,7 @@ display:
           group_type: group
           admin_label: ''
           label: ''
-          exclude: false
+          exclude: true
           alter:
             alter_text: true
             text: 'Number of retries: {{ num_retries }}'
@@ -276,7 +329,10 @@ display:
           exclude: false
           alter:
             alter_text: true
-            text: "{{ state }}\n\n{{ num_retries }}"
+            text: |-
+              {{ state }}
+
+              {{ num_retries }}
             make_link: false
             path: ''
             absolute: false
@@ -476,7 +532,10 @@ display:
           exclude: false
           alter:
             alter_text: true
-            text: "{{ processed }}\n\n{{ message }}"
+            text: |-
+              {{ processed }}
+
+              {{ message }}
             make_link: false
             path: ''
             absolute: false
@@ -748,6 +807,45 @@ display:
               2: {  }
               3: {  }
           plugin_id: date
+        payload:
+          id: payload
+          table: advancedqueue
+          field: payload
+          relationship: none
+          group_type: group
+          admin_label: ''
+          plugin_id: string
+          operator: contains
+          value: ''
+          group: 1
+          exposed: true
+          expose:
+            operator_id: payload_op
+            label: Payload
+            description: ''
+            use_operator: false
+            operator: payload_op
+            operator_limit_selection: false
+            operator_list: {  }
+            identifier: payload
+            required: false
+            remember: false
+            multiple: false
+            remember_roles:
+              authenticated: authenticated
+            placeholder: Contains
+          is_grouped: false
+          group_info:
+            label: ''
+            description: ''
+            identifier: ''
+            optional: true
+            widget: select
+            multiple: false
+            remember: false
+            default_group: All
+            default_group_multiple: {  }
+            group_items: {  }
       sorts: {  }
       title: Jobs
       header: {  }
@@ -783,7 +881,6 @@ display:
           default_argument_type: fixed
           default_argument_options:
             argument: ''
-          default_argument_skip_url: false
           summary_options:
             base_path: ''
             count: true
