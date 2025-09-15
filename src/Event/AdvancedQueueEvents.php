@@ -35,7 +35,7 @@ final class AdvancedQueueEvents {
    *
    * @see \Drupal\advancedqueue\Event\JobEvent
    */
-  const ON_SUCCESS = 'advancedqueue.job.on_success';
+  const JOB_SUCCESS = 'advancedqueue.job.success';
 
   /**
    * Name of the event fired when a job failed and was marked for a retry.
@@ -44,15 +44,15 @@ final class AdvancedQueueEvents {
    *
    * @see \Drupal\advancedqueue\Event\JobEvent
    */
-  const ON_RETRY = 'advancedqueue.job.on_retry';
+  const JOB_RETRY = 'advancedqueue.job.retry';
 
   /**
-   * Name of the event fired when a job failed and reached number of retries.
+   * Name of the event fired when a job failed and reached max retries.
    *
    * @Event
    *
    * @see \Drupal\advancedqueue\Event\JobEvent
    */
-  const ON_FAILURE = 'advancedqueue.job.on_failure';
+  const JOB_FAILURE = 'advancedqueue.job.failure';
 
 }

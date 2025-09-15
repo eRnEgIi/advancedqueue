@@ -139,23 +139,23 @@ class Processor implements ProcessorInterface {
     $queue_backend = $queue->getBackend();
     if ($job->getState() == Job::STATE_SUCCESS) {
       $queue_backend->onSuccess($job);
-      $this->eventDispatcher->dispatch(new JobEvent($job), AdvancedQueueEvents::ON_SUCCESS);
+      $this->eventDispatcher->dispatch(new JobEvent($job), AdvancedQueueEvents::JOB_SUCCESS);
     }
     elseif ($job->getState() == Job::STATE_FAILURE && !$job_type) {
       // The job failed because of an exception, no need to retry.
       $queue_backend->onFailure($job);
-      $this->eventDispatcher->dispatch(new JobEvent($job), AdvancedQueueEvents::ON_FAILURE);
+      $this->eventDispatcher->dispatch(new JobEvent($job), AdvancedQueueEvents::JOB_FAILURE);
     }
     elseif ($job->getState() == Job::STATE_FAILURE && $job_type) {
       $max_retries = !is_null($result->getMaxRetries()) ? $result->getMaxRetries() : $job_type->getMaxRetries();
       $retry_delay = !is_null($result->getRetryDelay()) ? $result->getRetryDelay() : $job_type->getRetryDelay();
       if ($job->getNumRetries() < $max_retries) {
         $queue_backend->retryJob($job, $retry_delay);
-        $this->eventDispatcher->dispatch(new JobEvent($job), AdvancedQueueEvents::ON_RETRY);
+        $this->eventDispatcher->dispatch(new JobEvent($job), AdvancedQueueEvents::JOB_RETRY);
       }
       else {
         $queue_backend->onFailure($job);
-        $this->eventDispatcher->dispatch(new JobEvent($job), AdvancedQueueEvents::ON_FAILURE);
+        $this->eventDispatcher->dispatch(new JobEvent($job), AdvancedQueueEvents::JOB_FAILURE);
       }
     }
 
